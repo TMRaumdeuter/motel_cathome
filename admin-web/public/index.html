@@ -1,0 +1,3380 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CatHome Admin Portal - Hệ Thống Quản Trị Homestay & Rạp Phim Tự Động</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #fbcfe8; border-radius: 4px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: #f472b6; }
+  </style>
+</head>
+<body class="bg-pink-50/40 text-slate-900 antialiased min-h-screen">
+
+  <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
+  <div id="toastContainer" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== 1. MÀN HÌNH ĐĂNG NHẬP ADMIN / NHÂN VIÊN ==================== -->
+  <div id="loginSection" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-950 via-pink-950/80 to-slate-900">
+    <div class="max-w-md w-full bg-white rounded-3xl shadow-2xl p-8 border border-pink-100">
+      <div class="text-center mb-8">
+        <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-pink-600 text-white shadow-lg shadow-pink-500/30 mb-4">
+          <i class="fa-solid fa-paw text-2xl"></i>
+        </div>
+        <h1 class="text-2xl font-black text-slate-900">CatHome Quản Trị 🐾</h1>
+        <p class="text-xs text-pink-700 mt-1.5 font-bold">Cổng Đăng Nhập Dành Cho Quản Trị Viên & Nhân Viên</p>
+      </div>
+
+      <div id="loginError" class="hidden mb-4 p-3.5 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl flex items-center gap-2 font-semibold">
+        <i class="fa-solid fa-circle-exclamation text-sm"></i>
+        <span id="loginErrorText"></span>
+      </div>
+
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1.5">Số điện thoại hoặc Email Quản trị / Nhân viên</label>
+          <div class="relative">
+            <i class="fa-solid fa-phone absolute left-4 top-3.5 text-slate-400 text-sm"></i>
+            <input type="text" id="emailInput" value="" placeholder="Nhập SĐT (VD: 0909888999 hoặc 0912.345.678)" required
+              class="w-full pl-11 pr-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-pink-500 text-sm font-medium">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1.5">Mật khẩu</label>
+          <div class="relative">
+            <i class="fa-solid fa-lock absolute left-4 top-3.5 text-slate-400 text-sm"></i>
+            <input type="password" id="passwordInput" value="" placeholder="Nhập mật khẩu của bạn" required
+              class="w-full pl-11 pr-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-pink-500 text-sm font-medium">
+          </div>
+        </div>
+
+        <button type="submit" id="loginBtn"
+          class="w-full py-3 bg-pink-600 hover:bg-pink-700 text-white font-bold rounded-xl shadow-lg shadow-pink-600/30 transition-all flex items-center justify-center gap-2 text-sm mt-2">
+          <span>Đăng Nhập Quản Trị / Nhân Viên</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </form>
+
+      <!-- Gợi ý tài khoản kiểm thử thuận tiện -->
+      <div class="mt-6 pt-4 border-t border-slate-100 space-y-2">
+        <div class="flex items-center justify-between text-[11px] text-slate-500">
+          <span class="font-semibold text-slate-600">Gợi ý tài khoản hệ thống:</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-[11px]">
+          <button type="button" onclick="fillTestAccount('0909888999', '123456')" class="p-2 rounded-xl bg-pink-50 hover:bg-pink-100 border border-pink-200 text-left transition">
+            <div class="font-bold text-pink-700 flex items-center gap-1">
+              <i class="fa-solid fa-shield-halved text-[10px]"></i> Admin (Chủ Nhà)
+            </div>
+            <div class="text-[10px] text-slate-500 mt-0.5">0909888999 • 123456</div>
+          </button>
+          <button type="button" onclick="fillTestAccount('0987.654.321', '123456')" class="p-2 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-left transition">
+            <div class="font-bold text-blue-700 flex items-center gap-1">
+              <i class="fa-solid fa-user text-[10px]"></i> Nhân Viên Vận Hành
+            </div>
+            <div class="text-[10px] text-slate-500 mt-0.5">0987.654.321 • 123456</div>
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-4 pt-3 text-center">
+        <span class="inline-flex items-center gap-1.5 text-xs text-slate-400 font-medium">
+          <i class="fa-solid fa-shield-halved text-emerald-500"></i> Xác thực bảo mật JWT Token 256-bit
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 2. MÀN HÌNH DASHBOARD QUẢN TRỊ CHÍNH ==================== -->
+  <div id="dashboardSection" class="hidden min-h-screen flex">
+    
+    <!-- Sidebar Menu Bên Trái -->
+    <aside class="w-64 bg-slate-900 text-white flex flex-col shrink-0 border-r border-slate-800">
+      <div class="p-5 border-b border-slate-800 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-pink-600 flex items-center justify-center text-white shadow-md shadow-pink-600/30">
+          <i class="fa-solid fa-paw text-lg"></i>
+        </div>
+        <div>
+          <h2 class="font-extrabold text-base leading-tight">CatHome 🐾</h2>
+          <span class="text-[10px] font-bold text-pink-400 uppercase tracking-widest">Admin PMS</span>
+        </div>
+      </div>
+
+      <nav class="flex-1 p-3 space-y-1 overflow-y-auto custom-scroll">
+        <button onclick="switchTab('overview')" id="tab-overview"
+          class="nav-tab w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors bg-pink-600 text-white">
+          <i class="fa-solid fa-chart-pie w-4 text-center"></i>
+          <span>Tổng quan & Doanh thu</span>
+        </button>
+
+        <button onclick="switchTab('rooms')" id="tab-rooms"
+          class="nav-tab w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors text-slate-400 hover:bg-slate-800 hover:text-white">
+          <i class="fa-solid fa-bed w-4 text-center"></i>
+          <span>Quản lý Phòng & Khóa PIN</span>
+        </button>
+
+        <button onclick="switchTab('bookings')" id="tab-bookings"
+          class="nav-tab w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors text-slate-400 hover:bg-slate-800 hover:text-white">
+          <i class="fa-solid fa-receipt w-4 text-center"></i>
+          <span>Quản lý Đơn Đặt Phòng</span>
+        </button>
+
+        <button onclick="switchTab('banking')" id="tab-banking"
+          class="nav-tab w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors text-slate-400 hover:bg-slate-800 hover:text-white">
+          <i class="fa-solid fa-qrcode w-4 text-center text-pink-400"></i>
+          <span>Quản Lý Banking & Giao Dịch</span>
+          <span id="pendingBadge" class="ml-auto bg-amber-500 text-slate-950 font-black text-[10px] px-2 py-0.5 rounded-full hidden">0</span>
+        </button>
+
+        <button onclick="switchTab('services')" id="tab-services"
+          class="nav-tab w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors text-slate-400 hover:bg-slate-800 hover:text-white">
+          <i class="fa-solid fa-bell-concierge w-4 text-center"></i>
+          <span>Dịch Vụ & Minibar / Xe</span>
+        </button>
+
+        <button onclick="switchTab('staff')" id="tab-staff"
+          class="nav-tab w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors text-slate-400 hover:bg-slate-800 hover:text-white">
+          <i class="fa-solid fa-user-gear w-4 text-center"></i>
+          <span>Nhân Sự & Giao Việc Dọn</span>
+        </button>
+
+        <button onclick="switchTab('manifest')" id="tab-manifest"
+          class="nav-tab w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors text-slate-400 hover:bg-slate-800 hover:text-white">
+          <i class="fa-solid fa-id-card w-4 text-center"></i>
+          <span>Sổ Tạm Trú CCCD (Công An)</span>
+        </button>
+
+        <button onclick="switchTab('vouchers')" id="tab-vouchers"
+          class="nav-tab w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors text-slate-400 hover:bg-slate-800 hover:text-white">
+          <i class="fa-solid fa-ticket w-4 text-center"></i>
+          <span>Mã Khuyến Mãi & Voucher</span>
+        </button>
+
+        <button onclick="switchTab('banners')" id="tab-banners"
+          class="nav-tab w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors text-slate-400 hover:bg-slate-800 hover:text-white">
+          <i class="fa-solid fa-film w-4 text-center text-rose-400"></i>
+          <span>Banner Phim / Nhạc / Game</span>
+        </button>
+
+        <button onclick="switchTab('settings')" id="tab-settings"
+          class="nav-tab w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors text-slate-400 hover:bg-slate-800 hover:text-white">
+          <i class="fa-solid fa-sliders w-4 text-center"></i>
+          <span>Cấu Hình Homestay & VietQR</span>
+        </button>
+      </nav>
+
+      <!-- Host info card ở đáy sidebar -->
+      <div class="p-4 border-t border-slate-800 bg-slate-950/40">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <img id="adminAvatar" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100" class="w-9 h-9 rounded-full object-cover border border-slate-700">
+            <div>
+              <p id="adminName" class="text-xs font-bold text-white">Chủ Khách Sạn</p>
+              <p id="adminRoleBadge" class="text-[10px] text-emerald-400 font-semibold flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block animate-pulse"></span> Trực tuyến (Admin)
+              </p>
+            </div>
+          </div>
+          <button onclick="logout()" title="Đăng xuất" class="text-slate-400 hover:text-rose-400 p-2 transition-colors">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Khu vực hiển thị bên phải -->
+    <div class="flex-1 flex flex-col min-w-0 overflow-y-auto custom-scroll">
+      
+      <!-- Topbar Header -->
+      <header class="bg-white border-b border-pink-100 px-8 py-3.5 flex items-center justify-between sticky top-0 z-20 shadow-sm">
+        <div>
+          <h1 id="pageTitle" class="text-lg font-black text-slate-900">Báo Cáo Tổng Quan & Doanh Thu</h1>
+          <p id="topAddress" class="text-xs text-pink-700 font-semibold">CatHome - Sweet & Cozy Cinema Homestay (Khương Hạ - Khâm Thiên - Chí Linh)</p>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-pink-50 text-pink-700 border border-pink-200">
+            <i class="fa-solid fa-server text-[10px]"></i> API Backend: :3000
+          </span>
+          <button onclick="refreshAllData()" class="p-2 bg-pink-50 hover:bg-pink-100 rounded-lg text-pink-700 transition-colors" title="Đồng bộ dữ liệu mới nhất">
+            <i class="fa-solid fa-arrows-rotate"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- ==================== TAB 1: TỔNG QUAN & DOANH THU ==================== -->
+      <main id="content-overview" class="p-8 space-y-6">
+        <!-- 4 Card Thống Kê Chính -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-5">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Tổng Doanh Thu</span>
+              <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm font-bold">
+                <i class="fa-solid fa-money-bill-wave"></i>
+              </div>
+            </div>
+            <p id="metricRevenue" class="text-2xl font-black text-slate-900">0 ₫</p>
+            <p class="text-[11px] text-emerald-600 font-semibold mt-1 flex items-center gap-1">
+              <i class="fa-solid fa-arrow-trend-up"></i> Tự động cập nhật từ VietQR
+            </p>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Công Suất Phòng</span>
+              <div class="w-9 h-9 rounded-xl bg-pink-50 text-pink-600 flex items-center justify-center text-sm font-bold">
+                <i class="fa-solid fa-hotel"></i>
+              </div>
+            </div>
+            <p id="metricOccupancy" class="text-2xl font-black text-slate-900">0%</p>
+            <p class="text-[11px] text-slate-500 font-medium mt-1">Tỷ lệ lấp đầy hôm nay</p>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Phòng Cần Dọn</span>
+              <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-sm font-bold">
+                <i class="fa-solid fa-broom"></i>
+              </div>
+            </div>
+            <p id="metricCleaning" class="text-2xl font-black text-slate-900">0</p>
+            <p class="text-[11px] text-amber-600 font-medium mt-1">Chờ nhân viên dọn dẹp</p>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Khách Nộp CCCD</span>
+              <div class="w-9 h-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-sm font-bold">
+                <i class="fa-solid fa-id-card"></i>
+              </div>
+            </div>
+            <p id="metricDeclared" class="text-2xl font-black text-slate-900">0</p>
+            <p class="text-[11px] text-purple-600 font-semibold mt-1">Đã vào Sổ Tạm Trú Công An</p>
+          </div>
+        </div>
+
+        <!-- Biểu đồ & Đơn gần đây -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="font-extrabold text-base text-slate-900">Biểu Đồ Doanh Thu 7 Ngày Qua</h3>
+                <p class="text-xs text-slate-500">Đơn vị: Nghìn Việt Nam Đồng (VNĐ)</p>
+              </div>
+              <span class="text-xs font-bold px-2.5 py-1 bg-slate-100 rounded-lg text-slate-600">Theo tuần</span>
+            </div>
+            <div class="h-64">
+              <canvas id="revenueChart"></canvas>
+            </div>
+          </div>
+
+          <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-extrabold text-base text-slate-900">Đơn Đặt Phòng Gần Nhất</h3>
+              <button onclick="switchTab('bookings')" class="text-xs font-bold text-pink-600 hover:underline">Xem hết</button>
+            </div>
+            <div id="recentBookingsList" class="flex-1 space-y-2.5 overflow-y-auto custom-scroll"></div>
+          </div>
+        </div>
+      </main>
+
+      <!-- ==================== TAB 2: QUẢN LÝ PHÒNG (ROOMS CRUD) ==================== -->
+      <main id="content-rooms" class="hidden p-8 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200">
+          <div class="flex items-center gap-3">
+            <div class="relative">
+              <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-xs"></i>
+              <input type="text" id="searchRoomInput" oninput="filterRooms()" placeholder="Tìm số phòng, tên phòng..."
+                class="pl-9 pr-4 py-2 border border-slate-200 rounded-xl text-xs w-64 focus:outline-none focus:ring-2 focus:ring-pink-500">
+            </div>
+            <select id="filterRoomStatus" onchange="filterRooms()" class="px-3 py-2 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none">
+              <option value="ALL">Tất cả trạng thái</option>
+              <option value="AVAILABLE">Phòng trống</option>
+              <option value="OCCUPIED">Đang có khách</option>
+              <option value="CLEANING">Cần dọn dẹp</option>
+              <option value="MAINTENANCE">Bảo trì</option>
+            </select>
+          </div>
+
+          <button onclick="openRoomModal()" class="px-4 py-2.5 bg-pink-600 hover:bg-pink-700 text-white font-bold text-xs rounded-xl shadow-md shadow-pink-600/30 flex items-center gap-2">
+            <i class="fa-solid fa-plus"></i>
+            <span>Thêm Phòng Mới</span>
+          </button>
+        </div>
+
+        <div id="roomsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+      </main>
+
+      <!-- ==================== TAB 3: QUẢN LÝ ĐƠN ĐẶT PHÒNG (BOOKINGS CRUD) ==================== -->
+      <main id="content-bookings" class="hidden p-8 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200">
+          <div class="flex items-center gap-3">
+            <div class="relative">
+              <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-xs"></i>
+              <input type="text" id="searchBookingInput" oninput="filterBookings()" placeholder="Tìm mã đơn, tên khách, SĐT..."
+                class="pl-9 pr-4 py-2 border border-slate-200 rounded-xl text-xs w-64 focus:outline-none focus:ring-2 focus:ring-pink-500">
+            </div>
+            <select id="filterBookingStatus" onchange="filterBookings()" class="px-3 py-2 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none">
+              <option value="ALL">Tất cả trạng thái</option>
+              <option value="CONFIRMED">Đã xác nhận</option>
+              <option value="CHECKED_IN">Đã Check-in</option>
+              <option value="COMPLETED">Hoàn thành</option>
+              <option value="CANCEL_REQUESTED">Chờ duyệt hủy</option>
+              <option value="CANCELLED">Đã hủy</option>
+            </select>
+          </div>
+
+          <button onclick="openBookingModal()" class="px-4 py-2.5 bg-pink-600 hover:bg-pink-700 text-white font-bold text-xs rounded-xl shadow-md shadow-pink-600/30 flex items-center gap-2">
+            <i class="fa-solid fa-calendar-plus"></i>
+            <span>Tạo Đơn Đặt Phòng Mới (Walk-in)</span>
+          </button>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[11px] font-bold">
+                <tr>
+                  <th class="p-4">Mã Đơn</th>
+                  <th class="p-4">Khách Hàng</th>
+                  <th class="p-4">Phòng</th>
+                  <th class="p-4">Thời Gian Lưu Trú</th>
+                  <th class="p-4">Tổng Tiền</th>
+                  <th class="p-4">Thanh Toán</th>
+                  <th class="p-4">Trạng Thái</th>
+                  <th class="p-4">Mã PIN Cửa</th>
+                  <th class="p-4 text-right">Thao Tác</th>
+                </tr>
+              </thead>
+              <tbody id="bookingsTableBody" class="divide-y divide-slate-100 font-medium"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+
+      <!-- ==================== TAB BANKING: QUẢN LÝ BANKING & CHUYỂN TRẠNG THÁI ==================== -->
+      <main id="content-banking" class="hidden p-8 space-y-6">
+        <!-- 1. Hàng Thẻ Cấu Hình Vietcombank & Zalo Admin (Thêm/Sửa/Xóa Động) -->
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-black text-slate-800 uppercase tracking-wider flex items-center gap-2">
+              <i class="fa-solid fa-qrcode text-pink-600"></i>
+              Tài Khoản Nhận Chuyển Khoản & Kênh Hỗ Trợ 24/24
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">Thông tin tài khoản nhận banking và hotline Zalo tiếp nhận (có thể thêm, sửa, xóa)</p>
+          </div>
+          <button onclick="openChannelModal(false)"
+            class="px-4 py-2 bg-pink-600 hover:bg-pink-700 text-white font-bold text-xs rounded-xl shadow-md shadow-pink-600/20 transition-all flex items-center gap-2">
+            <i class="fa-solid fa-plus"></i>
+            <span>Thêm Kênh / Tài Khoản Mới</span>
+          </button>
+        </div>
+
+        <div id="paymentChannelsContainer" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Render động từ API /api/payment-channels -->
+        </div>
+
+        <!-- 2. Thống Kê 3 Trạng Thái Giao Dịch -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <!-- Đang Chờ Thanh Toán (PENDING) -->
+          <div onclick="filterBankingStatus('PENDING')" class="cursor-pointer bg-amber-50/70 border-2 border-amber-300 hover:border-amber-500 p-5 rounded-2xl transition-all shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-black uppercase tracking-wider text-amber-800 flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping"></span>
+                Đang Chờ Thanh Toán
+              </span>
+              <i class="fa-solid fa-clock-rotate-left text-amber-600 text-lg"></i>
+            </div>
+            <p id="statBankingPendingCount" class="text-2xl font-black text-amber-900">0 đơn</p>
+            <p id="statBankingPendingAmount" class="text-xs font-bold text-amber-700 mt-1">0 đ (Chờ đối soát)</p>
+          </div>
+
+          <!-- Đã Thanh Toán (PAID) -->
+          <div onclick="filterBankingStatus('PAID')" class="cursor-pointer bg-emerald-50/70 border-2 border-emerald-300 hover:border-emerald-500 p-5 rounded-2xl transition-all shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-black uppercase tracking-wider text-emerald-800 flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                Đã Nhận Tiền (PAID)
+              </span>
+              <i class="fa-solid fa-circle-check text-emerald-600 text-lg"></i>
+            </div>
+            <p id="statBankingPaidCount" class="text-2xl font-black text-emerald-900">0 đơn</p>
+            <p id="statBankingPaidAmount" class="text-xs font-bold text-emerald-700 mt-1">0 đ (Đã kích hoạt PIN)</p>
+          </div>
+
+          <!-- Chưa Thanh Toán (UNPAID) -->
+          <div onclick="filterBankingStatus('UNPAID')" class="cursor-pointer bg-rose-50/70 border-2 border-rose-300 hover:border-rose-500 p-5 rounded-2xl transition-all shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-black uppercase tracking-wider text-rose-800 flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                Chưa Thanh Toán
+              </span>
+              <i class="fa-solid fa-circle-xmark text-rose-600 text-lg"></i>
+            </div>
+            <p id="statBankingUnpaidCount" class="text-2xl font-black text-rose-900">0 đơn</p>
+            <p id="statBankingUnpaidAmount" class="text-xs font-bold text-rose-700 mt-1">0 đ</p>
+          </div>
+        </div>
+
+        <!-- 3. Thanh Tìm Kiếm & Bộ Lọc Nhanh -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-3 flex-wrap">
+            <div class="relative">
+              <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-xs"></i>
+              <input type="text" id="searchBankingInput" oninput="filterBanking()" placeholder="Tìm mã đơn, tên khách, SĐT..."
+                class="pl-9 pr-4 py-2 border border-slate-200 rounded-xl text-xs w-64 focus:outline-none focus:ring-2 focus:ring-pink-500">
+            </div>
+
+            <!-- Nút chọn bộ lọc trạng thái -->
+            <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 text-xs font-bold">
+              <button onclick="filterBankingStatus('ALL')" id="btnFilterBankingALL" class="px-3 py-1.5 rounded-lg bg-pink-600 text-white shadow-sm">Tất Cả</button>
+              <button onclick="filterBankingStatus('PENDING')" id="btnFilterBankingPENDING" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900">🟡 Đang Chờ</button>
+              <button onclick="filterBankingStatus('PAID')" id="btnFilterBankingPAID" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900">🟢 Đã Thanh Toán</button>
+              <button onclick="filterBankingStatus('UNPAID')" id="btnFilterBankingUNPAID" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900">🔴 Chưa TT</button>
+            </div>
+          </div>
+
+          <div class="text-xs text-slate-500 font-semibold flex items-center gap-1.5">
+            <i class="fa-solid fa-circle-info text-pink-500"></i>
+            <span>Bấm trực tiếp nút thao tác để chuyển trạng thái giao dịch ngay lập tức!</span>
+          </div>
+        </div>
+
+        <!-- 4. Bảng Giao Dịch Banking & Thao Tác 1-Click Chuyển Trạng Thái -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[11px] font-bold">
+                <tr>
+                  <th class="p-4">Mã Đơn / Ngày Tạo</th>
+                  <th class="p-4">Khách Hàng</th>
+                  <th class="p-4">Phòng</th>
+                  <th class="p-4">Số Tiền (VNĐ)</th>
+                  <th class="p-4">Nội Dung Chuyển Khoản</th>
+                  <th class="p-4">Mã PIN Mở Cửa</th>
+                  <th class="p-4">Trạng Thái Banking</th>
+                  <th class="p-4 text-center">Thao Tác Chuyển Trạng Thái</th>
+                </tr>
+              </thead>
+              <tbody id="bankingTableBody" class="divide-y divide-slate-100 font-medium"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+
+      <!-- ==================== TAB 4: QUẢN LÝ DỊCH VỤ & MINIBAR (SERVICES CRUD) ==================== -->
+      <main id="content-services" class="hidden p-8 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200">
+          <div>
+            <h3 class="font-extrabold text-base text-slate-900">Danh Mục Dịch Vụ, Minibar & Tiện Ích</h3>
+            <p class="text-xs text-slate-500">Quản lý giá thuê xe máy, set BBQ, bữa sáng, giặt ủi đồ uống</p>
+          </div>
+
+          <button onclick="openServiceModal()" class="px-4 py-2.5 bg-pink-600 hover:bg-pink-700 text-white font-bold text-xs rounded-xl shadow-md shadow-pink-600/30 flex items-center gap-2">
+            <i class="fa-solid fa-plus"></i>
+            <span>Thêm Dịch Vụ Mới</span>
+          </button>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[11px] font-bold">
+                <tr>
+                  <th class="p-4">Tên Dịch Vụ</th>
+                  <th class="p-4">Phân Loại</th>
+                  <th class="p-4">Đơn Giá</th>
+                  <th class="p-4">Đơn Vị Tính</th>
+                  <th class="p-4">Mô Tả Chi Tiết</th>
+                  <th class="p-4">Trạng Thái</th>
+                  <th class="p-4 text-right">Thao Tác</th>
+                </tr>
+              </thead>
+              <tbody id="servicesTableBody" class="divide-y divide-slate-100 font-medium"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+
+      <!-- ==================== TAB 5: NHÂN SỰ & GIAO VIỆC DỌN DẸP (STAFF & TASKS CRUD) ==================== -->
+      <main id="content-staff" class="hidden p-8 space-y-6">
+        <!-- Phần 1: Bảng phân công việc dọn buồng phòng -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+            <div>
+              <h3 class="font-extrabold text-base text-slate-900">Bảng Phân Công Việc Buồng Phòng (Housekeeping Tasks)</h3>
+              <p class="text-xs text-slate-500">Giao nhiệm vụ dọn phòng, vệ sinh máy lạnh, bảo trì cho nhân viên</p>
+            </div>
+            <button onclick="openTaskModal()" class="px-4 py-2 bg-pink-600 hover:bg-pink-700 text-white font-bold text-xs rounded-xl shadow-md flex items-center gap-2">
+              <i class="fa-solid fa-plus"></i>
+              <span>Giao Việc Mới</span>
+            </button>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[11px] font-bold">
+                <tr>
+                  <th class="p-3.5">Phòng</th>
+                  <th class="p-3.5">Loại Việc</th>
+                  <th class="p-3.5">Nhân Viên Phụ Trách</th>
+                  <th class="p-3.5">Mức Ưu Tiên</th>
+                  <th class="p-3.5">Trạng Thái</th>
+                  <th class="p-3.5">Ghi Chú</th>
+                  <th class="p-3.5 text-right">Thao Tác</th>
+                </tr>
+              </thead>
+              <tbody id="tasksTableBody" class="divide-y divide-slate-100 font-medium"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Phần 2: Danh sách nhân viên & Nhật ký GPS -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Danh sách tài khoản nhân viên -->
+          <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-extrabold text-base text-slate-900">Danh Sách Nhân Viên & Quản Lý</h3>
+              <button onclick="openStaffModal()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs rounded-lg flex items-center gap-1.5">
+                <i class="fa-solid fa-user-plus text-[10px]"></i> Thêm Nhân Viên
+              </button>
+            </div>
+            <div id="staffListContainer" class="space-y-3"></div>
+          </div>
+
+          <!-- Nhật ký Chấm công GPS -->
+          <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-extrabold text-base text-slate-900">Nhật Ký Chấm Công GPS (&le; 100m)</h3>
+              <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg">Haversine Server-side</span>
+            </div>
+            <div id="attendanceListContainer" class="space-y-2.5 max-h-80 overflow-y-auto custom-scroll"></div>
+          </div>
+        </div>
+      </main>
+
+      <!-- ==================== TAB 6: SỔ TẠM TRÚ CCCD (MANIFEST CRUD) ==================== -->
+      <main id="content-manifest" class="hidden p-8 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200">
+          <div>
+            <h3 class="font-extrabold text-base text-slate-900">Sổ Khai Báo Cư Trú & Tạm Trú (Công An Phường / Xã)</h3>
+            <p class="text-xs text-slate-500">Tự động tập hợp CCCD từ Self Check-in, hỗ trợ xuất nộp Cổng Dịch vụ công</p>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button onclick="copyManifestData()" class="px-3.5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-md flex items-center gap-2">
+              <i class="fa-regular fa-copy"></i>
+              <span>Sao Chép Cho Cổng DVC</span>
+            </button>
+            <button onclick="exportManifestCSV()" class="px-3.5 py-2.5 bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs rounded-xl shadow-md flex items-center gap-2">
+              <i class="fa-solid fa-file-csv"></i>
+              <span>Xuất File CSV</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[11px] font-bold">
+                <tr>
+                  <th class="p-4">Họ Và Tên Khách</th>
+                  <th class="p-4">Số CCCD / Định Danh</th>
+                  <th class="p-4">Số Điện Thoại</th>
+                  <th class="p-4">Phòng Lưu Trú</th>
+                  <th class="p-4">Thời Gian Lưu Trú</th>
+                  <th class="p-4">Ảnh CCCD Gốc</th>
+                  <th class="p-4 text-right">Thao Tác</th>
+                </tr>
+              </thead>
+              <tbody id="manifestTableBody" class="divide-y divide-slate-100 font-medium"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+
+      <!-- ==================== TAB 7: MÃ KHUYẾN MÃI & VOUCHER (VOUCHERS CRUD) ==================== -->
+      <main id="content-vouchers" class="hidden p-8 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200">
+          <div>
+            <h3 class="font-extrabold text-base text-slate-900">Quản Lý Mã Giảm Giá & Khuyến Mãi (Vouchers)</h3>
+            <p class="text-xs text-slate-500">Tạo mã ưu đãi kích cầu mùa vắng khách hoặc tặng thành viên thân thiết</p>
+          </div>
+
+          <button onclick="openVoucherModal()" class="px-4 py-2.5 bg-pink-600 hover:bg-pink-700 text-white font-bold text-xs rounded-xl shadow-md shadow-pink-600/30 flex items-center gap-2">
+            <i class="fa-solid fa-plus"></i>
+            <span>Tạo Voucher Mới</span>
+          </button>
+        </div>
+
+        <div id="vouchersGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </main>
+
+      <!-- ==================== TAB BANNERS: QUẢN LÝ GỢI Ý PHIM / NHẠC / GAME ==================== -->
+      <main id="content-banners" class="hidden p-8 space-y-6">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div>
+            <h3 class="text-lg font-black text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-film text-pink-600"></i>
+              Quản Lý Banner Phim / Nhạc / Game Giải Trí
+            </h3>
+            <p class="text-xs text-slate-500 mt-1">Các banner này sẽ hiển thị ở mục lướt ngang (carousel) trên trang chủ của khách hàng</p>
+          </div>
+          <button onclick="openBannerModal(false)"
+            class="px-4 py-2.5 bg-pink-600 hover:bg-pink-700 text-white font-bold text-xs rounded-xl shadow-md shadow-pink-600/30 flex items-center gap-2">
+            <i class="fa-solid fa-plus"></i>
+            <span>Thêm Banner Mới</span>
+          </button>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs text-slate-600">
+              <thead class="bg-slate-50 text-[11px] font-black uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                <tr>
+                  <th class="p-4">Hình Ảnh</th>
+                  <th class="p-4">Tên Phim / Nhạc / Game</th>
+                  <th class="p-4">Thể Loại</th>
+                  <th class="p-4">Huy Hiệu (Tag)</th>
+                  <th class="p-4">Điểm Đánh Giá</th>
+                  <th class="p-4">Mô Tả Giới Thiệu</th>
+                  <th class="p-4 text-center">Hành Động</th>
+                </tr>
+              </thead>
+              <tbody id="bannersTableBody" class="divide-y divide-slate-100 font-medium">
+                <!-- Render từ API /api/banners -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+
+      <!-- ==================== TAB 8: CẤU HÌNH HOMESTAY & VIETQR (SETTINGS) ==================== -->
+      <main id="content-settings" class="hidden p-8 space-y-6">
+        <div class="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm max-w-4xl">
+          <div class="border-b border-slate-100 pb-5 mb-6">
+            <h3 class="font-black text-lg text-slate-900">Cấu Hình Vận Hành Khách Sạn & Thanh Toán VietQR</h3>
+            <p class="text-xs text-slate-500 mt-1">Thông tin sẽ hiển thị trên ứng dụng của khách và dùng để sinh mã QR thanh toán</p>
+          </div>
+
+          <form id="settingsForm" class="space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Tên Khách Sạn / Cơ Sở Lưu Trú</label>
+                <input type="text" id="setting_HOTEL_NAME" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold focus:ring-2 focus:ring-pink-500">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Số Điện Thoại Hotline / Zalo</label>
+                <input type="text" id="setting_HOTEL_PHONE" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold focus:ring-2 focus:ring-pink-500">
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Địa Chỉ Đăng Ký Kinh Doanh</label>
+                <input type="text" id="setting_HOTEL_ADDRESS" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold focus:ring-2 focus:ring-pink-500">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Giờ Nhận Phòng (Check-in)</label>
+                <input type="text" id="setting_CHECKIN_TIME" value="14:00" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Giờ Trả Phòng (Check-out)</label>
+                <input type="text" id="setting_CHECKOUT_TIME" value="12:00" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold">
+              </div>
+            </div>
+
+            <!-- Cài đặt Ngân hàng VietQR & Tải Ảnh QR Riêng -->
+            <div class="pt-6 border-t border-slate-100">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                <h4 class="text-xs font-black uppercase tracking-wider text-pink-600 flex items-center gap-2">
+                  <i class="fa-solid fa-qrcode text-base"></i> Phương Thức & Tài Khoản Nhận Thanh Toán QR
+                </h4>
+                
+                <!-- Bộ chọn Chế độ QR -->
+                <div class="inline-flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                  <button type="button" onclick="selectQrMode('VIETQR_DYNAMIC')" id="btnQrModeDynamic"
+                    class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-pink-600 text-white shadow-sm flex items-center gap-1.5">
+                    <i class="fa-solid fa-wand-magic-sparkles text-[10px]"></i>
+                    <span>Sinh VietQR Động Tự Động</span>
+                  </button>
+                  <button type="button" onclick="selectQrMode('CUSTOM_IMAGE')" id="btnQrModeCustom"
+                    class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5">
+                    <i class="fa-solid fa-image text-[10px]"></i>
+                    <span>Tải Ảnh Mã QR Của Tôi</span>
+                  </button>
+                </div>
+              </div>
+
+              <input type="hidden" id="setting_QR_MODE" value="VIETQR_DYNAMIC">
+              <input type="hidden" id="setting_CUSTOM_QR_IMAGE" value="">
+
+              <!-- Lựa chọn 1: Điền thông tin tài khoản để hệ thống sinh mã VietQR Napas 247 động -->
+              <div id="section_dynamic_qr" class="space-y-3">
+                <div class="bg-blue-50/60 border border-blue-100 p-3 rounded-xl flex items-center gap-2.5 text-xs text-blue-900">
+                  <i class="fa-solid fa-circle-info text-blue-600"></i>
+                  <span>Hệ thống sẽ tự động ghép <strong>Số tiền</strong> và <strong>Nội dung STAY-xxxxx</strong> vào mã QR. Khách chỉ cần quét là chuyển đúng 100%.</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Tên Ngân Hàng Thụ Hưởng</label>
+                    <input type="text" id="setting_BANK_NAME" placeholder="VD: MBBANK, TECHCOMBANK..." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold">
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Số Tài Khoản</label>
+                    <input type="text" id="setting_BANK_ACCOUNT_NO" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold font-mono">
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Tên Chủ Tài Khoản (Không dấu)</label>
+                    <input type="text" id="setting_BANK_ACCOUNT_NAME" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold uppercase">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Lựa chọn 2: Tải file ảnh mã QR ngân hàng riêng của chủ nhà (Kéo thả / File Explorer) -->
+              <div id="section_custom_qr" class="hidden space-y-4">
+                <div class="bg-pink-50/70 border border-pink-100 p-3.5 rounded-2xl flex items-start gap-3">
+                  <i class="fa-solid fa-shield-heart text-pink-600 text-base mt-0.5"></i>
+                  <div>
+                    <p class="text-xs font-bold text-pink-950">Sử Dụng Ảnh Mã QR Ngân Hàng Riêng Của Bạn</p>
+                    <p class="text-[11px] text-pink-800 mt-0.5 leading-relaxed">
+                      Bạn có thể xuất ảnh mã QR cá nhân từ App ngân hàng của mình (Vietcombank, MBBank, Techcombank, VPBank, Momo, TPBank...) hoặc chụp lại biển QR quầy thu ngân. Khách hàng quét mã này sẽ chuyển thẳng vào tài khoản của bạn.
+                    </p>
+                  </div>
+                </div>
+
+                <div id="qr_dropzone" onclick="document.getElementById('qr_file_input').click()"
+                  class="border-2 border-dashed border-slate-300 hover:border-pink-500 rounded-2xl p-6 text-center cursor-pointer transition-all bg-slate-50/80 hover:bg-pink-50/30 relative">
+                  <input type="file" id="qr_file_input" accept="image/*" class="hidden" onchange="handleQrFileSelect(event)">
+                  
+                  <div id="qr_dropzone_placeholder" class="py-4">
+                    <div class="w-14 h-14 rounded-2xl bg-pink-50 text-pink-600 flex items-center justify-center mx-auto mb-3 text-2xl shadow-sm">
+                      <i class="fa-solid fa-cloud-arrow-up"></i>
+                    </div>
+                    <p class="text-xs font-bold text-slate-800">Kéo thả ảnh mã QR ngân hàng của bạn vào đây</p>
+                    <p class="text-[11px] text-slate-500 mt-1">hoặc <span class="text-pink-600 font-bold underline">Duyệt ảnh từ File Explorer</span></p>
+                    <p class="text-[10px] text-slate-400 mt-1.5">Hỗ trợ định dạng: JPG, PNG, WEBP (Lưu trực tiếp vào hệ thống)</p>
+                  </div>
+
+                  <div id="qr_dropzone_preview" class="hidden flex flex-col items-center">
+                    <img id="qr_preview_img" src="" class="h-64 object-contain rounded-2xl border border-slate-200 shadow-md bg-white p-3">
+                    <div class="mt-3 flex gap-2">
+                      <button type="button" onclick="event.stopPropagation(); changeQrImage()" class="px-3.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold shadow">
+                        <i class="fa-solid fa-arrows-rotate mr-1"></i> Đổi ảnh QR khác
+                      </button>
+                      <button type="button" onclick="event.stopPropagation(); removeQrImage()" class="px-3.5 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow">
+                        <i class="fa-solid fa-trash-can mr-1"></i> Xóa ảnh
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                  <span class="text-[11px] text-slate-400 whitespace-nowrap">Hoặc dán URL ảnh QR:</span>
+                  <input type="text" id="custom_qr_url_input" oninput="handleQrUrlInput(this.value)" placeholder="https://..." class="w-full px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-medium focus:ring-1 focus:ring-pink-500">
+                </div>
+              </div>
+            </div>
+
+            <!-- Cài đặt Tọa độ GPS Chấm công -->
+            <div class="pt-6 border-t border-slate-100">
+              <h4 class="text-xs font-black uppercase tracking-wider text-pink-600 mb-4 flex items-center gap-2">
+                <i class="fa-solid fa-location-dot"></i> Tọa Độ Địa Lý Homestay (GPS Geofencing Chấm Công)
+              </h4>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1.5">Vĩ Độ (Latitude)</label>
+                  <input type="text" id="setting_GPS_LATITUDE" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-mono">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1.5">Kinh Độ (Longitude)</label>
+                  <input type="text" id="setting_GPS_LONGITUDE" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-mono">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1.5">Bán Kính Cho Phép (Mét)</label>
+                  <input type="number" id="setting_GPS_RADIUS_METERS" value="100" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold">
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-4 flex justify-end">
+              <button type="submit" class="px-6 py-3 bg-pink-600 hover:bg-pink-700 text-white font-bold text-xs rounded-xl shadow-lg shadow-pink-600/30 flex items-center gap-2">
+                <i class="fa-solid fa-floppy-disk"></i>
+                <span>Lưu Toàn Bộ Cấu Hình</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </main>
+
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: THÊM / SỬA PHÒNG ==================== -->
+  <div id="modalRoom" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl border border-slate-100 max-h-[90vh] overflow-y-auto custom-scroll">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+        <h3 id="modalRoomTitle" class="font-black text-base text-slate-900">Thêm Phòng Mới</h3>
+        <button onclick="closeModal('modalRoom')" class="text-slate-400 hover:text-slate-600 p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <form id="formRoom" onsubmit="saveRoom(event)" class="space-y-4 pt-4">
+        <input type="hidden" id="room_id">
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Số Phòng *</label>
+            <input type="text" id="room_number" required placeholder="VD: 101, 202, 301" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-bold">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Loại Phòng</label>
+            <select id="room_type" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold">
+              <option value="STANDARD">STANDARD (Tiêu chuẩn)</option>
+              <option value="DELUXE">DELUXE (Ban công sang trọng)</option>
+              <option value="SUITE">SUITE (Gia đình có bếp)</option>
+              <option value="STUDIO">STUDIO (Áp mái chill)</option>
+              <option value="VILLA">VILLA (Nguyên căn)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Tên Hiển Thị Phòng *</label>
+          <input type="text" id="room_name" required placeholder="VD: Phòng Deluxe Ban Công Hoa Nắng" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-medium">
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Giá Theo Đêm (VNĐ) *</label>
+            <input type="number" id="room_price" required placeholder="500000" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-bold">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Sức Chứa Tối Đa (Người)</label>
+            <input type="number" id="room_capacity" value="2" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-bold">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Trạng Thái Phòng</label>
+            <select id="room_status" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold">
+              <option value="AVAILABLE">Phòng Trống (Sẵn sàng đón khách)</option>
+              <option value="OCCUPIED">Đang Có Khách</option>
+              <option value="CLEANING">Cần Dọn Dẹp</option>
+              <option value="MAINTENANCE">Đang Bảo Trì</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Mã PIN Khóa Cửa (6 số)</label>
+            <input type="text" id="room_pin" placeholder="123456" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-mono font-bold">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Tiện Ích (cách nhau bởi dấu phẩy)</label>
+          <input type="text" id="room_amenities" placeholder="Wifi 5G, Điều hòa 2 chiều, Smart TV, Bồn tắm" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-medium">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5 flex items-center justify-between">
+            <span>Hình Ảnh Phòng *</span>
+            <span class="text-[10px] text-pink-600 font-semibold flex items-center gap-1">
+              <i class="fa-solid fa-cloud-arrow-up"></i> Kéo thả hoặc duyệt file explorer
+            </span>
+          </label>
+
+          <!-- Dropzone Kéo Thả & File Explorer -->
+          <div id="room_dropzone" onclick="document.getElementById('room_file_input').click()"
+            class="border-2 border-dashed border-slate-300 hover:border-pink-500 rounded-2xl p-4 text-center cursor-pointer transition-all bg-slate-50/70 hover:bg-pink-50/40 relative">
+            <input type="file" id="room_file_input" accept="image/*" class="hidden" onchange="handleRoomFileSelect(event)">
+            
+            <div id="dropzone_placeholder" class="py-2">
+              <div class="w-12 h-12 rounded-2xl bg-pink-50 text-pink-600 flex items-center justify-center mx-auto mb-2 text-xl shadow-sm">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+              </div>
+              <p class="text-xs font-bold text-slate-700">Kéo thả ảnh phòng vào đây</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">hoặc <span class="text-pink-600 font-bold underline">Duyệt ảnh từ File Explorer</span></p>
+              <p class="text-[10px] text-slate-400 mt-1">Hỗ trợ JPG, PNG, WEBP (Lưu trực tiếp vào CSDL)</p>
+            </div>
+
+            <!-- Preview Container -->
+            <div id="dropzone_preview" class="hidden relative">
+              <img id="room_preview_img" src="" class="h-44 w-full object-cover rounded-xl border border-slate-200 shadow-sm">
+              <div class="absolute top-2 right-2 flex gap-1.5">
+                <button type="button" onclick="event.stopPropagation(); changeRoomImage()" class="px-2.5 py-1 bg-slate-900/80 hover:bg-slate-900 text-white rounded-lg text-[10px] font-bold backdrop-blur-sm shadow">
+                  <i class="fa-solid fa-arrows-rotate mr-1"></i>Đổi ảnh
+                </button>
+                <button type="button" onclick="event.stopPropagation(); removeRoomImage()" class="px-2 py-1 bg-rose-600/90 hover:bg-rose-600 text-white rounded-lg text-[10px] font-bold shadow">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tùy chọn dán URL dự phòng -->
+          <div class="mt-2 flex items-center gap-2">
+            <span class="text-[11px] text-slate-400 whitespace-nowrap">Hoặc dán URL:</span>
+            <input type="text" id="room_image" oninput="handleImageUrlInput(this.value)" placeholder="https://images.unsplash.com/..." class="w-full px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-medium focus:ring-1 focus:ring-pink-500">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Mô Tả Phòng</label>
+          <textarea id="room_description" rows="2" placeholder="Mô tả không gian, hướng view..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-medium"></textarea>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('modalRoom')" class="px-4 py-2 border border-slate-200 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-50">Hủy</button>
+          <button type="submit" class="px-5 py-2 bg-pink-600 hover:bg-pink-700 text-white rounded-xl text-xs font-bold shadow-md shadow-pink-600/30">Lưu Thông Tin Phòng</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: THÊM / SỬA ĐƠN ĐẶT PHÒNG ==================== -->
+  <div id="modalBooking" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl border border-slate-100 max-h-[90vh] overflow-y-auto custom-scroll">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+        <h3 id="modalBookingTitle" class="font-black text-base text-slate-900">Tạo Đơn Đặt Phòng Mới (Walk-in)</h3>
+        <button onclick="closeModal('modalBooking')" class="text-slate-400 hover:text-slate-600 p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <form id="formBooking" onsubmit="saveBooking(event)" class="space-y-4 pt-4">
+        <input type="hidden" id="booking_id">
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Tên Khách Hàng *</label>
+            <input type="text" id="booking_customer_name" required placeholder="Nguyễn Văn A" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-bold">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Số Điện Thoại</label>
+            <input type="text" id="booking_customer_phone" placeholder="0912.xxx.xxx" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Số CCCD / Định Danh (Nếu có)</label>
+            <input type="text" id="booking_customer_cccd" placeholder="03020100xxxx" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-mono">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Chọn Phòng *</label>
+            <select id="booking_room_id" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-bold"></select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Ngày Check-in *</label>
+            <input type="date" id="booking_check_in" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Ngày Check-out *</label>
+            <input type="date" id="booking_check_out" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Số Đêm</label>
+            <input type="number" id="booking_nights" value="1" min="1" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-bold">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Tổng Tiền (VNĐ) *</label>
+            <input type="number" id="booking_total_price" required placeholder="500000" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-bold">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Mã PIN Cửa</label>
+            <input type="text" id="booking_pin_code" placeholder="Tự sinh nếu trống" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-mono font-bold">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Trạng Thái Đơn</label>
+            <select id="booking_status" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold">
+              <option value="CONFIRMED">Đã Xác Nhận (CONFIRMED)</option>
+              <option value="CHECKED_IN">Đã Check-in (Đang ở)</option>
+              <option value="COMPLETED">Hoàn Thành (Đã trả phòng)</option>
+              <option value="CANCEL_REQUESTED">Khách Yêu Cầu Hủy (Chờ duyệt)</option>
+              <option value="CANCELLED">Đã Hủy Đơn</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Thanh Toán</label>
+            <select id="booking_payment_status" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold">
+              <option value="PENDING">ĐANG CHỜ THANH TOÁN (PENDING)</option>
+              <option value="PAID">ĐÃ THANH TOÁN (PAID)</option>
+              <option value="UNPAID">CHƯA THANH TOÁN (UNPAID)</option>
+              <option value="REFUNDED">ĐÃ HOÀN LẠI TIỀN (REFUNDED)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('modalBooking')" class="px-4 py-2 border border-slate-200 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-50">Hủy</button>
+          <button type="submit" class="px-5 py-2 bg-pink-600 hover:bg-pink-700 text-white rounded-xl text-xs font-bold shadow-md shadow-pink-600/30">Lưu Đơn Đặt Phòng</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: THÊM / SỬA DỊCH VỤ ==================== -->
+  <div id="modalService" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+        <h3 id="modalServiceTitle" class="font-black text-base text-slate-900">Thêm Dịch Vụ Mới</h3>
+        <button onclick="closeModal('modalService')" class="text-slate-400 hover:text-slate-600 p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <form id="formService" onsubmit="saveService(event)" class="space-y-4 pt-4">
+        <input type="hidden" id="service_id">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Tên Dịch Vụ / Hàng Hóa *</label>
+          <input type="text" id="service_name" required placeholder="VD: Thuê xe máy Honda Vision" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-bold">
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Phân Loại</label>
+            <select id="service_category" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold">
+              <option value="PHUONG_TIEN">Phương Tiện (Xe máy/Ô tô)</option>
+              <option value="AM_THUC">Ẩm Thực (BBQ / Bữa sáng)</option>
+              <option value="MINIBAR">Minibar (Đồ uống / Snack)</option>
+              <option value="TIEN_ICH">Tiện Ích (Giặt là / Đưa đón)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Đơn Vị Tính</label>
+            <input type="text" id="service_unit" required placeholder="ngày / lần / suất / lon" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Đơn Giá (VNĐ) *</label>
+            <input type="number" id="service_price" required placeholder="150000" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-bold">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Trạng Thái</label>
+            <select id="service_is_active" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold">
+              <option value="1">Đang Phục Vụ</option>
+              <option value="0">Tạm Ngưng</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Mô Tả Dịch Vụ</label>
+          <textarea id="service_description" rows="2" placeholder="Ghi chú chi tiết về dịch vụ..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-medium"></textarea>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('modalService')" class="px-4 py-2 border border-slate-200 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-50">Hủy</button>
+          <button type="submit" class="px-5 py-2 bg-pink-600 hover:bg-pink-700 text-white rounded-xl text-xs font-bold shadow-md shadow-pink-600/30">Lưu Dịch Vụ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: THÊM / SỬA NHÂN VIÊN ==================== -->
+  <div id="modalStaff" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+        <h3 id="modalStaffTitle" class="font-black text-base text-slate-900">Thêm Nhân Viên Mới</h3>
+        <button onclick="closeModal('modalStaff')" class="text-slate-400 hover:text-slate-600 p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <form id="formStaff" onsubmit="saveStaff(event)" class="space-y-4 pt-4">
+        <input type="hidden" id="staff_id">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Họ Và Tên *</label>
+          <input type="text" id="staff_name" required placeholder="Trần Thị Mai" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-bold">
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Email Đăng Nhập *</label>
+            <input type="email" id="staff_email" required placeholder="nhanvien@smartstay.vn" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-medium">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Mật Khẩu *</label>
+            <input type="password" id="staff_password" placeholder="123456" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-medium">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Số Điện Thoại</label>
+            <input type="text" id="staff_phone" placeholder="0987.xxx.xxx" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Vai Trò Hệ Thống</label>
+            <select id="staff_role" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold">
+              <option value="STAFF">Nhân Viên Buồng Phòng (STAFF)</option>
+              <option value="ADMIN">Quản Trị Viên (ADMIN)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('modalStaff')" class="px-4 py-2 border border-slate-200 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-50">Hủy</button>
+          <button type="submit" class="px-5 py-2 bg-pink-600 hover:bg-pink-700 text-white rounded-xl text-xs font-bold shadow-md shadow-pink-600/30">Lưu Nhân Viên</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: GIAO VIỆC DỌN BUỒNG PHÒNG ==================== -->
+  <div id="modalTask" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+        <h3 id="modalTaskTitle" class="font-black text-base text-slate-900">Giao Việc Buồng Phòng Mới</h3>
+        <button onclick="closeModal('modalTask')" class="text-slate-400 hover:text-slate-600 p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <form id="formTask" onsubmit="saveTask(event)" class="space-y-4 pt-4">
+        <input type="hidden" id="task_id">
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Chọn Phòng Cần Xử Lý *</label>
+            <select id="task_room_id" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-bold"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Giao Cho Nhân Viên *</label>
+            <select id="task_staff_id" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold"></select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Loại Công Việc</label>
+            <select id="task_type" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold">
+              <option value="DỌN CHECK-OUT">Dọn Check-out (Thay ga, khử khuẩn)</option>
+              <option value="DỌN HẰNG NGÀY">Dọn hằng ngày (Khách đang ở)</option>
+              <option value="BẢO DƯỠNG THIẾT BỊ">Bảo dưỡng máy lạnh / Bồn tắm</option>
+              <option value="KIỂM TRA MINIBAR">Kiểm tra nước & Minibar</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Mức Độ Ưu Tiên</label>
+            <select id="task_priority" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold">
+              <option value="KHAN_CAP">Khẩn cấp (Khách sắp đến)</option>
+              <option value="CAO">Ưu tiên cao</option>
+              <option value="TRUNG_BINH" selected>Bình thường</option>
+              <option value="THAP">Thấp</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Trạng Thái Thực Hiện</label>
+          <select id="task_status" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold">
+            <option value="CHO_XU_LY">Chờ xử lý (Chưa bắt đầu)</option>
+            <option value="DANG_LAM">Đang tiến hành dọn</option>
+            <option value="HOAN_THANH">Đã hoàn thành (Sẵn sàng)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Ghi Chú Chi Tiết</label>
+          <textarea id="task_notes" rows="2" placeholder="Ghi chú yêu cầu đặc biệt..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-medium"></textarea>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('modalTask')" class="px-4 py-2 border border-slate-200 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-50">Hủy</button>
+          <button type="submit" class="px-5 py-2 bg-pink-600 hover:bg-pink-700 text-white rounded-xl text-xs font-bold shadow-md shadow-pink-600/30">Lưu Phân Công</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: THÊM / SỬA VOUCHER ==================== -->
+  <div id="modalVoucher" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+        <h3 id="modalVoucherTitle" class="font-black text-base text-slate-900">Tạo Mã Khuyến Mãi Mới</h3>
+        <button onclick="closeModal('modalVoucher')" class="text-slate-400 hover:text-slate-600 p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <form id="formVoucher" onsubmit="saveVoucher(event)" class="space-y-4 pt-4">
+        <input type="hidden" id="voucher_id">
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Mã Code *</label>
+            <input type="text" id="voucher_code" required placeholder="VD: CHAOHOP2026" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-mono font-bold uppercase">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Loại Giảm Giá</label>
+            <select id="voucher_type" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold">
+              <option value="PERCENT">Theo phần trăm (%)</option>
+              <option value="FIXED">Số tiền cố định (VNĐ)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Tên Tiêu Đề Chương Trình *</label>
+          <input type="text" id="voucher_title" required placeholder="Ưu Đãi Mùa Hè Giảm 15%" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-medium">
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Mức Giảm *</label>
+            <input type="number" id="voucher_value" required placeholder="15 (hoặc 100000)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-bold">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Đơn Tối Thiểu (VNĐ)</label>
+            <input type="number" id="voucher_min_amount" value="0" placeholder="500000" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Ngày Hết Hạn</label>
+            <input type="date" id="voucher_expires_at" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Trạng Thái</label>
+            <select id="voucher_is_active" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold">
+              <option value="1">Đang Kích Hoạt</option>
+              <option value="0">Tạm Khóa</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('modalVoucher')" class="px-4 py-2 border border-slate-200 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-50">Hủy</button>
+          <button type="submit" class="px-5 py-2 bg-pink-600 hover:bg-pink-700 text-white rounded-xl text-xs font-bold shadow-md shadow-pink-600/30">Lưu Voucher</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: XEM ẢNH CCCD PHÓNG TO ==================== -->
+  <div id="modalPhoto" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-slate-100 flex flex-col items-center">
+      <div class="w-full flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+        <h3 id="photoModalTitle" class="font-black text-sm text-slate-900">Ảnh CCCD Khai Báo Tạm Trú</h3>
+        <button onclick="closeModal('modalPhoto')" class="text-slate-400 hover:text-slate-600 p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <img id="photoModalImg" src="" class="max-h-[70vh] rounded-2xl object-contain border border-slate-200 shadow-md">
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: THÊM / SỬA KÊNH BANKING & HỖ TRỢ ==================== -->
+  <div id="modalChannel" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 max-h-[90vh] overflow-y-auto custom-scroll">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-4">
+        <h3 id="modalChannelTitle" class="font-black text-base text-slate-900">Thêm Kênh / Tài Khoản Mới</h3>
+        <button onclick="closeModal('modalChannel')" class="text-slate-400 hover:text-slate-600 p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <form id="formChannel" class="space-y-4">
+        <input type="hidden" id="channel_id">
+        
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Loại Kênh</label>
+          <select id="channel_type" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-pink-500">
+            <option value="BANK">Tài Khoản Ngân Hàng / Chuyển Khoản (Banking)</option>
+            <option value="SUPPORT">Kênh Hỗ Trợ Khách Hàng (Zalo / Hotline / Email)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Tiêu Đề Kênh</label>
+          <input type="text" id="channel_title" required placeholder="Ví dụ: Vietcombank - PGD Hùng Vương"
+            class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-pink-500">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Huy Hiệu (Badge Tag)</label>
+          <input type="text" id="channel_badge" placeholder="Ví dụ: Tài Khoản Nhận Chuyển Khoản"
+            class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-pink-500">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Chủ Tài Khoản (Nếu là Banking)</label>
+          <input type="text" id="channel_account_name" placeholder="Ví dụ: NGUYEN DUC THIEN TRUONG"
+            class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-pink-500">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Số Tài Khoản / Số Hotline Zalo</label>
+          <input type="text" id="channel_account_number" required placeholder="Ví dụ: 1058542227 hoặc 0389936623"
+            class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-pink-500">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Email Tiếp Nhận (Tùy chọn)</label>
+          <input type="text" id="channel_email" placeholder="Ví dụ: home36@gmail.com"
+            class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-pink-500">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Đường Dẫn Ảnh QR Code</label>
+          <input type="text" id="channel_qr_image" placeholder="/admin_vietcombank_qr.jpg hoặc /admin_zalo_qr.jpg"
+            class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-pink-500">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Tên Nhãn Hiển Thị Dưới Ảnh QR</label>
+          <input type="text" id="channel_qr_label" placeholder="Vietcombank VietQR hoặc Zalo Admin 24/24"
+            class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-pink-500">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Tông Màu Giao Diện Thẻ</label>
+          <select id="channel_color_theme" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-pink-500">
+            <option value="emerald">Xanh Ngọc (Emerald - Dành cho Banking)</option>
+            <option value="pink">Hồng CatHome (Pink - Dành cho Zalo / CSKH)</option>
+            <option value="blue">Xanh Dương (Blue)</option>
+            <option value="purple">Tím (Purple)</option>
+          </select>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('modalChannel')" class="px-4 py-2 border border-slate-200 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-50">Hủy</button>
+          <button type="submit" class="px-5 py-2 bg-pink-600 hover:bg-pink-700 text-white rounded-xl text-xs font-bold shadow-md shadow-pink-600/30">Lưu Thông Tin</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: THÊM / SỬA BANNER GIẢI TRÍ ==================== -->
+  <div id="modalBanner" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 max-h-[90vh] overflow-y-auto custom-scroll">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-4">
+        <h3 id="modalBannerTitle" class="font-black text-base text-slate-900">Thêm Banner Giải Trí Mới</h3>
+        <button onclick="closeModal('modalBanner')" class="text-slate-400 hover:text-slate-600 p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <form id="formBanner" class="space-y-4">
+        <input type="hidden" id="banner_id">
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Tên Phim / Nhạc / Game</label>
+          <input type="text" id="banner_title" required placeholder="Ví dụ: Hạ Cánh Nơi Anh (Crash Landing on You)"
+            class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-pink-500">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Phân Loại</label>
+            <select id="banner_category" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-pink-500">
+              <option value="Phim Bom Tấn">Phim Bom Tấn</option>
+              <option value="Âm Nhạc & Loa Vòm">Âm Nhạc & Loa Vòm</option>
+              <option value="Game & Giải Trí">Game & Giải Trí</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Huy Hiệu (Tag nổi bật)</label>
+            <input type="text" id="banner_tag" placeholder="Netflix 200&quot; hoặc Loa Bass Cực Đã"
+              class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-pink-500">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Điểm Đánh Giá</label>
+            <input type="text" id="banner_rating" placeholder="9.8/10 hoặc 5 Sao"
+              class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-pink-500">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Link Ảnh Bìa (URL)</label>
+            <input type="text" id="banner_image_url" placeholder="https://..."
+              class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-pink-500">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Mô Tả Ngắn</label>
+          <textarea id="banner_description" rows="3" placeholder="Giới thiệu nội dung trải nghiệm..."
+            class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-pink-500"></textarea>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('modalBanner')" class="px-4 py-2 border border-slate-200 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-50">Hủy</button>
+          <button type="submit" class="px-5 py-2 bg-pink-600 hover:bg-pink-700 text-white rounded-xl text-xs font-bold shadow-md shadow-pink-600/30">Lưu Banner</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== LOGIC JAVASCRIPT TOÀN DIỆN ==================== -->
+  <script>
+    const API_BASE = 'http://localhost:3000/api';
+    let currentToken = localStorage.getItem('smartstay_admin_token') || null;
+
+    let globalRooms = [];
+    let globalBookings = [];
+    let globalServices = [];
+    let globalUsers = [];
+    let globalTasks = [];
+    let globalVouchers = [];
+    let globalBanners = [];
+    let globalAttendance = [];
+    let globalPaymentChannels = [];
+    let globalSettings = {};
+    let revenueChartInstance = null;
+
+    // Toast Alert Helper
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const isSuccess = type === 'success';
+      toast.className = `p-4 rounded-2xl shadow-xl border text-xs font-bold flex items-center gap-3 transition-all duration-300 pointer-events-auto ${
+        isSuccess ? 'bg-emerald-600 text-white border-emerald-500' : 'bg-rose-600 text-white border-rose-500'
+      }`;
+      toast.innerHTML = `
+        <i class="fa-solid ${isSuccess ? 'fa-circle-check text-sm' : 'fa-circle-exclamation text-sm'}"></i>
+        <span>${message}</span>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-10px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    // Modal Control
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    // Hàm điền nhanh tài khoản kiểm thử
+    function fillTestAccount(phone, pass) {
+      document.getElementById('emailInput').value = phone;
+      document.getElementById('passwordInput').value = pass;
+      document.getElementById('loginError').classList.add('hidden');
+    }
+
+    // Khởi tạo - Khi mở trang http://localhost:3001/, mặc định luôn bắt đầu từ giao diện Đăng Nhập
+    window.addEventListener('DOMContentLoaded', () => {
+      // Xóa phiên cũ để luôn yêu cầu đăng nhập khi truy cập mới
+      localStorage.removeItem('smartstay_admin_token');
+      localStorage.removeItem('smartstay_admin_user');
+      currentToken = null;
+
+      document.getElementById('dashboardSection').classList.add('hidden');
+      document.getElementById('loginSection').classList.remove('hidden');
+
+      setupRoomDropzone();
+      setupQrDropzone();
+    });
+
+    // Form Login
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('emailInput').value;
+      const password = document.getElementById('passwordInput').value;
+      const errorBox = document.getElementById('loginError');
+
+      try {
+        const res = await fetch(`${API_BASE}/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone: email, email, password })
+        });
+        const data = await res.json();
+
+        if (data.success && (data.user.role === 'ADMIN' || data.user.role === 'STAFF')) {
+          currentToken = data.token;
+          localStorage.setItem('smartstay_admin_token', data.token);
+          localStorage.setItem('smartstay_admin_user', JSON.stringify(data.user));
+          showDashboard(data.user);
+          showToast(`Đăng nhập thành công! Xin chào ${data.user.name} (${data.user.role === 'ADMIN' ? 'Quản Trị Viên' : 'Nhân Viên'})`);
+        } else {
+          errorBox.classList.remove('hidden');
+          document.getElementById('loginErrorText').textContent = data.message || 'Tài khoản không có quyền truy cập hệ thống quản trị!';
+        }
+      } catch (err) {
+        errorBox.classList.remove('hidden');
+        document.getElementById('loginErrorText').textContent = 'Không kết nối được Backend :3000!';
+      }
+    });
+
+    function showDashboard(user) {
+      const u = user || JSON.parse(localStorage.getItem('smartstay_admin_user') || '{}');
+      if (u.name) document.getElementById('adminName').textContent = u.name;
+      if (u.avatar) document.getElementById('adminAvatar').src = u.avatar;
+      const roleText = u.role === 'ADMIN' ? 'Quản Trị Viên (Admin)' : 'Nhân Viên Vận Hành';
+      const roleEl = document.getElementById('adminRoleBadge');
+      if (roleEl) {
+        roleEl.innerHTML = `
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block animate-pulse"></span> Trực tuyến (${roleText})
+        `;
+      }
+
+      document.getElementById('loginSection').classList.add('hidden');
+      document.getElementById('dashboardSection').classList.remove('hidden');
+      refreshAllData();
+    }
+
+    function logout() {
+      localStorage.removeItem('smartstay_admin_token');
+      localStorage.removeItem('smartstay_admin_user');
+      currentToken = null;
+      document.getElementById('emailInput').value = '';
+      document.getElementById('passwordInput').value = '';
+      document.getElementById('loginError').classList.add('hidden');
+      document.getElementById('dashboardSection').classList.add('hidden');
+      document.getElementById('loginSection').classList.remove('hidden');
+      showToast('Đã đăng xuất khỏi tài khoản.');
+    }
+
+    // Chuyển Tab
+    function switchTab(tabName) {
+      document.querySelectorAll('.nav-tab').forEach(b => {
+        b.classList.remove('bg-pink-600', 'text-white');
+        b.classList.add('text-slate-400');
+      });
+      const activeBtn = document.getElementById(`tab-${tabName}`);
+      if (activeBtn) {
+        activeBtn.classList.add('bg-pink-600', 'text-white');
+        activeBtn.classList.remove('text-slate-400');
+      }
+
+      ['overview', 'rooms', 'bookings', 'banking', 'services', 'staff', 'manifest', 'vouchers', 'banners', 'settings'].forEach(t => {
+        const el = document.getElementById(`content-${t}`);
+        if (el) el.classList.add('hidden');
+      });
+      const activeContent = document.getElementById(`content-${tabName}`);
+      if (activeContent) activeContent.classList.remove('hidden');
+
+      const titles = {
+        overview: 'Báo Cáo Tổng Quan & Doanh Thu',
+        rooms: 'Quản Lý Sơ Đồ Phòng & Mã PIN Khóa Thông Minh',
+        bookings: 'Quản Lý Danh Sách & Tạo Đơn Đặt Phòng',
+        banking: 'Quản Lý Nhận Banking Vietcombank & Chuyển Trạng Thái Thanh Toán',
+        services: 'Quản Lý Danh Mục Dịch Vụ, Minibar & Thuê Xe',
+        staff: 'Quản Lý Nhân Sự, Chấm Công GPS & Phân Công Việc',
+        manifest: 'Sổ Khai Báo Cư Trú & Tạm Trú (Công An Phường / Xã)',
+        vouchers: 'Quản Lý Chương Trình Khuyến Mãi & Voucher Giảm Giá',
+        banners: 'Quản Lý Banner Phim / Nhạc / Game Giải Trí Homestay',
+        settings: 'Cấu Hình Vận Hành Homestay & Thanh Toán VietQR'
+      };
+      document.getElementById('pageTitle').textContent = titles[tabName] || 'CatHome Admin 🐾';
+    }
+
+    // Tải toàn bộ dữ liệu từ Backend
+    async function refreshAllData() {
+      try {
+        const [resRooms, resBookings, resServices, resUsers, resTasks, resVouchers, resAtt, resSet, resChan, resBanners] = await Promise.all([
+          fetch(`${API_BASE}/rooms`),
+          fetch(`${API_BASE}/bookings`),
+          fetch(`${API_BASE}/services`),
+          fetch(`${API_BASE}/users`),
+          fetch(`${API_BASE}/tasks`),
+          fetch(`${API_BASE}/vouchers`),
+          fetch(`${API_BASE}/attendance`),
+          fetch(`${API_BASE}/settings`),
+          fetch(`${API_BASE}/payment-channels`),
+          fetch(`${API_BASE}/banners`)
+        ]);
+
+        const dRooms = await resRooms.json();
+        const dBookings = await resBookings.json();
+        const dServices = await resServices.json();
+        const dUsers = await resUsers.json();
+        const dTasks = await resTasks.json();
+        const dVouchers = await resVouchers.json();
+        const dAtt = await resAtt.json();
+        const dSet = await resSet.json();
+        const dChan = await resChan.json();
+        const dBanners = await resBanners.json();
+
+        globalRooms = dRooms.data || [];
+        globalBookings = dBookings.data || [];
+        globalServices = dServices.data || [];
+        globalUsers = dUsers.data || [];
+        globalTasks = dTasks.data || [];
+        globalVouchers = dVouchers.data || [];
+        globalAttendance = dAtt.data || [];
+        globalSettings = dSet.data || {};
+        globalPaymentChannels = dChan.data || [];
+        globalBanners = dBanners.data || [];
+
+        // Cập nhật giao diện
+        renderMetrics();
+        renderChart();
+        renderRecentBookings();
+        renderRooms();
+        renderBookings();
+        renderBanking();
+        renderPaymentChannels();
+        renderServices();
+        renderStaffAndTasks();
+        renderManifest();
+        renderVouchers();
+        renderBanners();
+        populateSettingsForm();
+        updateRoomSelectDropdowns();
+      } catch (err) {
+        console.error('Lỗi refreshAllData:', err);
+      }
+    }
+
+    function formatVND(num) {
+      return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(num || 0);
+    }
+
+    // ==================== 1. OVERVIEW & METRICS ====================
+    function renderMetrics() {
+      const revenue = globalBookings
+        .filter(b => b.payment_status === 'PAID')
+        .reduce((sum, b) => sum + (b.total_price || 0), 0);
+
+      const occupied = globalRooms.filter(r => r.status === 'OCCUPIED').length;
+      const cleaning = globalRooms.filter(r => r.status === 'CLEANING').length;
+      const rate = globalRooms.length > 0 ? Math.round((occupied / globalRooms.length) * 100) : 0;
+      const declared = globalBookings.filter(b => b.customer_cccd || b.status === 'CHECKED_IN').length;
+
+      document.getElementById('metricRevenue').textContent = formatVND(revenue);
+      document.getElementById('metricOccupancy').textContent = `${rate}%`;
+      document.getElementById('metricCleaning').textContent = cleaning;
+      document.getElementById('metricDeclared').textContent = declared;
+    }
+
+    function renderRecentBookings() {
+      const container = document.getElementById('recentBookingsList');
+      if (globalBookings.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 p-4 text-center">Chưa có đơn đặt phòng nào.</p>`;
+        return;
+      }
+      container.innerHTML = globalBookings.slice(0, 5).map(b => `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold text-slate-900">P.${b.room_number} - ${b.customer_name}</p>
+            <p class="text-[11px] text-slate-500 font-mono">${b.booking_code} • ${b.check_in_date}</p>
+          </div>
+          <span class="text-xs font-bold ${b.payment_status === 'PAID' ? 'text-emerald-600' : 'text-rose-600'}">
+            ${b.payment_status === 'PAID' ? 'ĐÃ TT' : 'CHƯA TT'}
+          </span>
+        </div>
+      `).join('');
+    }
+
+    function renderChart() {
+      const canvas = document.getElementById('revenueChart');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (revenueChartInstance) revenueChartInstance.destroy();
+
+      revenueChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'CN'],
+          datasets: [{
+            label: 'Doanh thu (nghìn đồng)',
+            data: [650, 450, 900, 1100, 1850, 2450, 1950],
+            backgroundColor: '#4F46E5',
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } }
+        }
+      });
+    }
+
+    // ==================== 2. ROOMS CRUD ====================
+    function renderRooms(roomsToRender = globalRooms) {
+      const container = document.getElementById('roomsGrid');
+      const statusMap = {
+        AVAILABLE: { label: 'Phòng Trống', badge: 'bg-emerald-100 text-emerald-800 border-emerald-300', border: 'border-emerald-300' },
+        OCCUPIED: { label: 'Đang Có Khách', badge: 'bg-rose-100 text-rose-800 border-rose-300', border: 'border-rose-300' },
+        CLEANING: { label: 'Cần Dọn Dẹp', badge: 'bg-amber-100 text-amber-800 border-amber-300', border: 'border-amber-300' },
+        MAINTENANCE: { label: 'Đang Bảo Trì', badge: 'bg-slate-100 text-slate-800 border-slate-300', border: 'border-slate-300' },
+      };
+
+      if (roomsToRender.length === 0) {
+        container.innerHTML = `<div class="col-span-full p-12 text-center text-slate-400 text-xs">Không tìm thấy phòng nào.</div>`;
+        return;
+      }
+
+      container.innerHTML = roomsToRender.map(r => {
+        const s = statusMap[r.status] || statusMap.AVAILABLE;
+        const img = r.images && r.images.length ? r.images[0] : 'https://images.unsplash.com/photo-1590490360182-c33d57733427?w=800';
+        return `
+          <div class="bg-white rounded-2xl border-2 ${s.border} shadow-sm flex flex-col justify-between overflow-hidden">
+            <div class="relative h-36 bg-slate-100">
+              <img src="${img}" class="w-full h-full object-cover">
+              <span class="absolute top-3 left-3 bg-slate-900/80 backdrop-blur-md text-white font-black text-sm px-2.5 py-1 rounded-lg">P.${r.room_number}</span>
+              <span class="absolute top-3 right-3 px-2 py-0.5 text-[10px] font-bold rounded-full border ${s.badge}">${s.label}</span>
+            </div>
+
+            <div class="p-4 flex-1">
+              <h4 class="font-extrabold text-sm text-slate-900 mb-1 leading-snug">${r.name}</h4>
+              <p class="text-xs font-black text-pink-600 mb-2">${formatVND(r.price_per_night)} <span class="text-[10px] text-slate-400 font-normal">/ đêm</span></p>
+              
+              <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100 text-xs space-y-1 mb-3">
+                <p class="text-slate-500 flex justify-between">
+                  <span>Mã mở khóa:</span>
+                  <strong class="text-pink-600 font-mono text-xs">${r.current_pin_code || '123456'}#</strong>
+                </p>
+                <p class="text-slate-500 flex justify-between">
+                  <span>Sức chứa:</span>
+                  <span class="font-semibold text-slate-700">${r.capacity} người (${r.type})</span>
+                </p>
+              </div>
+
+              <div class="flex gap-1.5 pt-2 border-t border-slate-100">
+                <button onclick="updateRoomQuickStatus('${r.id}', 'AVAILABLE')" class="flex-1 py-1 text-[11px] font-bold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-lg">Trống</button>
+                <button onclick="updateRoomQuickStatus('${r.id}', 'CLEANING')" class="flex-1 py-1 text-[11px] font-bold bg-amber-50 text-amber-700 hover:bg-amber-100 rounded-lg">Dọn</button>
+                <button onclick="updateRoomQuickStatus('${r.id}', 'OCCUPIED')" class="flex-1 py-1 text-[11px] font-bold bg-rose-50 text-rose-700 hover:bg-rose-100 rounded-lg">Khách</button>
+              </div>
+            </div>
+
+            <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
+              <button onclick="editRoom('${r.id}')" class="text-xs font-bold text-pink-600 hover:text-pink-800 flex items-center gap-1">
+                <i class="fa-regular fa-pen-to-square"></i> Sửa
+              </button>
+              <button onclick="deleteRoom('${r.id}', '${r.room_number}')" class="text-xs font-bold text-rose-500 hover:text-rose-700 flex items-center gap-1">
+                <i class="fa-regular fa-trash-can"></i> Xóa
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function filterRooms() {
+      const q = document.getElementById('searchRoomInput').value.toLowerCase();
+      const status = document.getElementById('filterRoomStatus').value;
+      const filtered = globalRooms.filter(r => {
+        const matchQ = (r.room_number && r.room_number.toLowerCase().includes(q)) || (r.name && r.name.toLowerCase().includes(q));
+        const matchS = status === 'ALL' || r.status === status;
+        return matchQ && matchS;
+      });
+      renderRooms(filtered);
+    }
+
+    // Xử lý Kéo Thả & File Explorer Tải Ảnh Phòng
+    function setRoomImage(src) {
+      if (!src) return;
+      document.getElementById('room_preview_img').src = src;
+      document.getElementById('dropzone_placeholder').classList.add('hidden');
+      document.getElementById('dropzone_preview').classList.remove('hidden');
+      document.getElementById('room_image').value = src;
+    }
+
+    function removeRoomImage() {
+      document.getElementById('room_preview_img').src = '';
+      document.getElementById('dropzone_placeholder').classList.remove('hidden');
+      document.getElementById('dropzone_preview').classList.add('hidden');
+      document.getElementById('room_image').value = '';
+      document.getElementById('room_file_input').value = '';
+    }
+
+    function changeRoomImage() {
+      document.getElementById('room_file_input').click();
+    }
+
+    function handleImageUrlInput(url) {
+      if (url && (url.startsWith('http') || url.startsWith('data:image'))) {
+        setRoomImage(url);
+      } else if (!url) {
+        removeRoomImage();
+      }
+    }
+
+    function handleRoomFileSelect(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      readAndSetRoomImageFile(file);
+    }
+
+    function readAndSetRoomImageFile(file) {
+      if (!file.type.startsWith('image/')) {
+        showToast('Vui lòng chọn một tệp hình ảnh hợp lệ (JPG, PNG, WEBP)', 'error');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        setRoomImage(event.target.result);
+        showToast('Đã tải và nhận diện ảnh phòng!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function setupRoomDropzone() {
+      const dropzone = document.getElementById('room_dropzone');
+      if (!dropzone) return;
+
+      ['dragenter', 'dragover'].forEach(eventName => {
+        dropzone.addEventListener(eventName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropzone.classList.add('border-pink-600', 'bg-pink-50/70');
+        }, false);
+      });
+
+      ['dragleave', 'drop'].forEach(eventName => {
+        dropzone.addEventListener(eventName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropzone.classList.remove('border-pink-600', 'bg-pink-50/70');
+        }, false);
+      });
+
+      dropzone.addEventListener('drop', (e) => {
+        const dt = e.dataTransfer;
+        const file = dt && dt.files && dt.files[0];
+        if (file) {
+          readAndSetRoomImageFile(file);
+        }
+      }, false);
+    }
+
+    function openRoomModal(isEdit = false) {
+      document.getElementById('formRoom').reset();
+      document.getElementById('room_id').value = '';
+      removeRoomImage();
+      document.getElementById('modalRoomTitle').textContent = isEdit ? 'Chỉnh Sửa Thông Tin Phòng' : 'Thêm Phòng Mới';
+      openModal('modalRoom');
+    }
+
+    function editRoom(id) {
+      const r = globalRooms.find(x => x.id === id);
+      if (!r) return;
+      document.getElementById('room_id').value = r.id;
+      document.getElementById('room_number').value = r.room_number;
+      document.getElementById('room_name').value = r.name;
+      document.getElementById('room_type').value = r.type;
+      document.getElementById('room_price').value = r.price_per_night;
+      document.getElementById('room_capacity').value = r.capacity;
+      document.getElementById('room_status').value = r.status;
+      document.getElementById('room_pin').value = r.current_pin_code || '';
+      document.getElementById('room_amenities').value = (r.amenities || []).join(', ');
+      document.getElementById('room_description').value = r.description || '';
+      
+      const img = (r.images && r.images[0]) || '';
+      if (img) {
+        setRoomImage(img);
+      } else {
+        removeRoomImage();
+      }
+
+      document.getElementById('modalRoomTitle').textContent = `Chỉnh Sửa Phòng ${r.room_number}`;
+      openModal('modalRoom');
+    }
+
+    async function saveRoom(e) {
+      e.preventDefault();
+      const id = document.getElementById('room_id').value;
+      const payload = {
+        roomNumber: document.getElementById('room_number').value,
+        name: document.getElementById('room_name').value,
+        type: document.getElementById('room_type').value,
+        pricePerNight: Number(document.getElementById('room_price').value),
+        capacity: Number(document.getElementById('room_capacity').value),
+        status: document.getElementById('room_status').value,
+        currentPinCode: document.getElementById('room_pin').value,
+        amenities: document.getElementById('room_amenities').value.split(',').map(s => s.trim()).filter(Boolean),
+        images: [document.getElementById('room_image').value || 'https://images.unsplash.com/photo-1590490360182-c33d57733427?w=800'],
+        description: document.getElementById('room_description').value
+      };
+
+      try {
+        const url = id ? `${API_BASE}/rooms/${id}` : `${API_BASE}/rooms`;
+        const method = id ? 'PUT' : 'POST';
+        const res = await fetch(url, {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const d = await res.json();
+        if (d.success) {
+          showToast(id ? 'Cập nhật phòng thành công!' : 'Thêm phòng mới thành công!');
+          closeModal('modalRoom');
+          refreshAllData();
+        } else {
+          alert(d.message);
+        }
+      } catch (err) {
+        showToast('Lỗi khi lưu phòng!', 'error');
+      }
+    }
+
+    async function updateRoomQuickStatus(id, newStatus) {
+      await fetch(`${API_BASE}/rooms/${id}/status`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: newStatus })
+      });
+      showToast('Đã đổi trạng thái phòng!');
+      refreshAllData();
+    }
+
+    async function deleteRoom(id, roomNumber) {
+      if (!confirm(`Bạn có chắc chắn muốn xóa Phòng ${roomNumber}? Hành động này không thể hoàn tác!`)) return;
+      try {
+        const res = await fetch(`${API_BASE}/rooms/${id}`, { method: 'DELETE' });
+        const d = await res.json();
+        if (d.success) {
+          showToast(`Đã xóa phòng ${roomNumber}!`);
+          refreshAllData();
+        }
+      } catch (err) {
+        showToast('Lỗi xóa phòng!', 'error');
+      }
+    }
+
+    // ==================== 3. BOOKINGS CRUD ====================
+    function renderBookings(list = globalBookings) {
+      const tbody = document.getElementById('bookingsTableBody');
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" class="p-8 text-center text-slate-400">Không có đơn đặt phòng nào.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(b => `
+        <tr class="hover:bg-slate-50 transition-colors">
+          <td class="p-4 font-mono font-bold text-pink-600">${b.booking_code}</td>
+          <td class="p-4">
+            <p class="font-bold text-slate-900">${b.customer_name}</p>
+            <p class="text-[11px] text-slate-400">${b.customer_phone || 'Không có SĐT'}</p>
+          </td>
+          <td class="p-4 font-bold text-slate-800">P.${b.room_number}</td>
+          <td class="p-4 text-slate-600 font-mono text-[11px]">
+            ${b.rental_type === 'HOURLY' ? `${b.check_in_date} (${b.check_in_time || '14:00'} ➔ ${b.check_out_time || '17:00'} • ${b.hours || 2}h)` : `${b.check_in_date} ➔ ${b.check_out_date} (${b.nights} đêm)`}
+          </td>
+          <td class="p-4 font-bold text-slate-900">${formatVND(b.total_price)}</td>
+          <td class="p-4">
+            <button onclick="togglePaymentStatus('${b.id}', '${b.payment_status}')" class="px-2.5 py-1 rounded-full text-[10px] font-black border ${
+              b.payment_status === 'REFUNDED' ? 'bg-purple-100 text-purple-800 border-purple-300' :
+              b.payment_status === 'PAID' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
+              b.payment_status === 'PENDING' ? 'bg-amber-100 text-amber-800 border-amber-300' :
+              'bg-rose-50 text-rose-700 border-rose-200'
+            }" title="Bấm để chuyển trạng thái nhanh">
+              ${
+                b.payment_status === 'REFUNDED' ? '💸 ĐÃ HOÀN TIỀN' :
+                b.payment_status === 'PAID' ? '🟢 ĐÃ THANH TOÁN' :
+                b.payment_status === 'PENDING' ? '🟡 ĐANG CHỜ DUYỆT' : '🔴 CHƯA THANH TOÁN'
+              }
+            </button>
+          </td>
+          <td class="p-4">
+            <span class="px-2.5 py-1 rounded-md text-[10px] font-bold ${
+              b.status === 'CANCEL_REQUESTED' ? 'bg-amber-100 text-amber-800 border border-amber-400 animate-pulse' :
+              (b.status === 'CANCELLED' && b.payment_status === 'REFUNDED') ? 'bg-purple-100 text-purple-800 border border-purple-300' :
+              b.status === 'CANCELLED' ? 'bg-rose-100 text-rose-800 border border-rose-300' :
+              b.status === 'CHECKED_IN' ? 'bg-pink-50 text-pink-700' :
+              b.status === 'CONFIRMED' ? 'bg-blue-50 text-blue-700' :
+              b.status === 'COMPLETED' ? 'bg-slate-100 text-slate-700' : 'bg-amber-50 text-amber-700'
+            }">
+              ${
+                b.status === 'CANCEL_REQUESTED' ? '⏳ KHÁCH YÊU CẦU HỦY' :
+                (b.status === 'CANCELLED' && b.payment_status === 'REFUNDED') ? '✅ ĐÃ HỦY & HOÀN TIỀN' :
+                b.status === 'CANCELLED' ? '🚫 ĐÃ HỦY ĐƠN' :
+                b.status === 'CHECKED_IN' ? 'ĐÃ NHẬN PHÒNG' :
+                b.status === 'CONFIRMED' ? 'ĐÃ XÁC NHẬN' :
+                b.status === 'COMPLETED' ? 'HOÀN THÀNH' : b.status
+              }
+            </span>
+          </td>
+          <td class="p-4 font-mono font-bold text-pink-600">${b.door_pin_code || 'N/A'}#</td>
+          <td class="p-4 text-right space-x-2">
+            ${
+              (b.status === 'CANCEL_REQUESTED' || (b.status === 'CANCELLED' && (b.payment_status === 'PAID' || b.payment_status === 'PENDING'))) ? `
+                <button onclick="approveCancelAndRefund('${b.id}', '${b.booking_code}', '${b.payment_status}')" class="px-2.5 py-1 bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold rounded-lg shadow-sm" title="Duyệt hủy đơn & Xác nhận hoàn tiền">
+                  <i class="fa-solid fa-money-bill-transfer mr-1"></i>${b.payment_status === 'UNPAID' ? 'Duyệt Hủy Đơn' : 'Duyệt Hủy & Hoàn Tiền'}
+                </button>
+              ` : ''
+            }
+            <button onclick="editBooking('${b.id}')" class="text-pink-600 hover:text-pink-900 font-bold" title="Sửa đơn"><i class="fa-regular fa-pen-to-square"></i></button>
+            <button onclick="deleteBooking('${b.id}', '${b.booking_code}')" class="text-rose-500 hover:text-rose-700 font-bold" title="Xóa đơn"><i class="fa-regular fa-trash-can"></i></button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function filterBookings() {
+      const q = document.getElementById('searchBookingInput').value.toLowerCase();
+      const status = document.getElementById('filterBookingStatus').value;
+      const filtered = globalBookings.filter(b => {
+        const matchQ = (b.booking_code && b.booking_code.toLowerCase().includes(q)) ||
+                       (b.customer_name && b.customer_name.toLowerCase().includes(q)) ||
+                       (b.customer_phone && b.customer_phone.includes(q));
+        const matchS = status === 'ALL' || b.status === status;
+        return matchQ && matchS;
+      });
+      renderBookings(filtered);
+    }
+
+    function openBookingModal(isEdit = false) {
+      document.getElementById('formBooking').reset();
+      document.getElementById('booking_id').value = '';
+      document.getElementById('modalBookingTitle').textContent = isEdit ? 'Sửa Đơn Đặt Phòng' : 'Tạo Đơn Đặt Phòng Mới (Walk-in)';
+      openModal('modalBooking');
+    }
+
+    function editBooking(id) {
+      const b = globalBookings.find(x => x.id === id);
+      if (!b) return;
+      document.getElementById('booking_id').value = b.id;
+      document.getElementById('booking_customer_name').value = b.customer_name;
+      document.getElementById('booking_customer_phone').value = b.customer_phone || '';
+      document.getElementById('booking_customer_cccd').value = b.customer_cccd || '';
+      document.getElementById('booking_room_id').value = b.room_id || '';
+      document.getElementById('booking_check_in').value = b.check_in_date;
+      document.getElementById('booking_check_out').value = b.check_out_date;
+      document.getElementById('booking_nights').value = b.nights;
+      document.getElementById('booking_total_price').value = b.total_price;
+      document.getElementById('booking_pin_code').value = b.door_pin_code || '';
+      document.getElementById('booking_status').value = b.status;
+      document.getElementById('booking_payment_status').value = b.payment_status;
+      document.getElementById('modalBookingTitle').textContent = `Sửa Đơn ${b.booking_code}`;
+      openModal('modalBooking');
+    }
+
+    async function saveBooking(e) {
+      e.preventDefault();
+      const id = document.getElementById('booking_id').value;
+      const roomId = document.getElementById('booking_room_id').value;
+      const selRoom = globalRooms.find(r => r.id === roomId);
+
+      const payload = {
+        customerName: document.getElementById('booking_customer_name').value,
+        customerPhone: document.getElementById('booking_customer_phone').value,
+        customerCccd: document.getElementById('booking_customer_cccd').value,
+        roomId: roomId,
+        roomNumber: selRoom ? selRoom.room_number : '101',
+        roomName: selRoom ? selRoom.name : 'Phòng',
+        checkInDate: document.getElementById('booking_check_in').value,
+        checkOutDate: document.getElementById('booking_check_out').value,
+        nights: Number(document.getElementById('booking_nights').value),
+        totalPrice: Number(document.getElementById('booking_total_price').value),
+        status: document.getElementById('booking_status').value,
+        paymentStatus: document.getElementById('booking_payment_status').value,
+        doorPinCode: document.getElementById('booking_pin_code').value
+      };
+
+      try {
+        const url = id ? `${API_BASE}/bookings/${id}` : `${API_BASE}/bookings`;
+        const method = id ? 'PUT' : 'POST';
+        const res = await fetch(url, {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const d = await res.json();
+        if (d.success) {
+          showToast(id ? 'Cập nhật đơn phòng thành công!' : 'Tạo đơn đặt phòng mới thành công!');
+          closeModal('modalBooking');
+          refreshAllData();
+        } else {
+          alert(d.message);
+        }
+      } catch (err) {
+        showToast('Lỗi khi lưu đơn!', 'error');
+      }
+    }
+
+    async function togglePaymentStatus(id, currentStatus) {
+      if (currentStatus === 'REFUNDED') return;
+      const nextStatus = currentStatus === 'PENDING' ? 'PAID' : currentStatus === 'PAID' ? 'UNPAID' : 'PAID';
+      await changePaymentStatus(id, nextStatus);
+    }
+
+    async function deleteBooking(id, code) {
+      if (!confirm(`Bạn có chắc muốn xóa đơn đặt phòng ${code}?`)) return;
+      try {
+        await fetch(`${API_BASE}/bookings/${id}`, { method: 'DELETE' });
+        showToast(`Đã xóa đơn ${code}!`);
+        refreshAllData();
+      } catch (err) {
+        showToast('Lỗi xóa đơn!', 'error');
+      }
+    }
+
+    // ==================== BANKING & PAYMENT PIPELINE ====================
+    let currentBankingStatusFilter = 'ALL';
+
+    function filterBankingStatus(status) {
+      currentBankingStatusFilter = status;
+      ['ALL', 'PENDING', 'PAID', 'UNPAID'].forEach(s => {
+        const btn = document.getElementById(`btnFilterBanking${s}`);
+        if (btn) {
+          if (s === status) {
+            btn.className = 'px-3 py-1.5 rounded-lg bg-pink-600 text-white shadow-sm';
+          } else {
+            btn.className = 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900';
+          }
+        }
+      });
+      filterBanking();
+    }
+
+    function filterBanking() {
+      const q = (document.getElementById('searchBankingInput')?.value || '').toLowerCase();
+      const filtered = globalBookings.filter(b => {
+        const matchQ = (b.booking_code && b.booking_code.toLowerCase().includes(q)) ||
+                       (b.customer_name && b.customer_name.toLowerCase().includes(q)) ||
+                       (b.customer_phone && b.customer_phone.includes(q));
+        const matchS = currentBankingStatusFilter === 'ALL' || b.payment_status === currentBankingStatusFilter;
+        return matchQ && matchS;
+      });
+      renderBanking(filtered);
+    }
+
+    function renderBanking(list = globalBookings) {
+      // 1. Cập nhật số liệu thống kê
+      const pendingList = globalBookings.filter(b => b.payment_status === 'PENDING');
+      const paidList = globalBookings.filter(b => b.payment_status === 'PAID');
+      const unpaidList = globalBookings.filter(b => b.payment_status === 'UNPAID');
+
+      const sumPending = pendingList.reduce((acc, b) => acc + (b.total_price || 0), 0);
+      const sumPaid = paidList.reduce((acc, b) => acc + (b.total_price || 0), 0);
+      const sumUnpaid = unpaidList.reduce((acc, b) => acc + (b.total_price || 0), 0);
+
+      const elPenC = document.getElementById('statBankingPendingCount');
+      if (elPenC) elPenC.textContent = `${pendingList.length} đơn`;
+      const elPenA = document.getElementById('statBankingPendingAmount');
+      if (elPenA) elPenA.textContent = `${formatVND(sumPending)} (Chờ đối soát)`;
+
+      const elPaidC = document.getElementById('statBankingPaidCount');
+      if (elPaidC) elPaidC.textContent = `${paidList.length} đơn`;
+      const elPaidA = document.getElementById('statBankingPaidAmount');
+      if (elPaidA) elPaidA.textContent = `${formatVND(sumPaid)} (Đã kích hoạt PIN)`;
+
+      const elUnpC = document.getElementById('statBankingUnpaidCount');
+      if (elUnpC) elUnpC.textContent = `${unpaidList.length} đơn`;
+      const elUnpA = document.getElementById('statBankingUnpaidAmount');
+      if (elUnpA) elUnpA.textContent = formatVND(sumUnpaid);
+
+      // Cập nhật badge ở Sidebar (gồm đơn chờ đối soát + đơn khách yêu cầu hủy chờ hoàn tiền)
+      const cancelReqCount = globalBookings.filter(b => b.status === 'CANCEL_REQUESTED').length;
+      const urgentCount = pendingList.length + cancelReqCount;
+      const badge = document.getElementById('pendingBadge');
+      if (badge) {
+        if (urgentCount > 0) {
+          badge.textContent = urgentCount;
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      }
+
+      // 2. Render bảng giao dịch
+      const tbody = document.getElementById('bankingTableBody');
+      if (!tbody) return;
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-slate-400">Không có giao dịch nào phù hợp.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(b => {
+        const isPending = b.payment_status === 'PENDING';
+        const isPaid = b.payment_status === 'PAID';
+        const isUnpaid = b.payment_status === 'UNPAID';
+        const isRefunded = b.payment_status === 'REFUNDED';
+        const needsCancelApproval = b.status === 'CANCEL_REQUESTED' || (b.status === 'CANCELLED' && (isPaid || isPending));
+
+        return `
+          <tr class="hover:bg-slate-50 transition-colors ${b.status === 'CANCEL_REQUESTED' ? 'bg-rose-50/60' : isPending ? 'bg-amber-50/40' : ''}">
+            <td class="p-4">
+              <span class="font-mono font-black text-pink-600 block">${b.booking_code}</span>
+              <span class="text-[11px] text-slate-400">${b.created_at || 'Mới tạo'}</span>
+            </td>
+            <td class="p-4">
+              <p class="font-bold text-slate-900">${b.customer_name}</p>
+              <p class="text-[11px] text-slate-500 font-mono">${b.customer_phone || 'Không có SĐT'}</p>
+            </td>
+            <td class="p-4">
+              <p class="font-bold text-slate-800">P.${b.room_number}</p>
+              <p class="text-[11px] text-slate-500">${b.rental_type === 'HOURLY' ? `${b.hours || 2} giờ (${b.check_in_date})` : `${b.nights} đêm (${b.check_in_date})`}</p>
+            </td>
+            <td class="p-4 font-black text-sm ${isRefunded ? 'text-purple-700 line-through' : isPaid ? 'text-emerald-700' : isPending ? 'text-amber-700' : 'text-slate-800'}">
+              ${formatVND(b.total_price)}
+            </td>
+            <td class="p-4 font-mono font-bold text-slate-700 text-[11px]">
+              <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200">STAY-${b.booking_code.replace('STAY-', '')}</span>
+            </td>
+            <td class="p-4 font-mono font-black text-pink-600 text-xs">
+              ${isPaid && b.status !== 'CANCELLED' && b.status !== 'CANCEL_REQUESTED' ? (b.door_pin_code || '123456') + '#' : '<span class="text-slate-400 italic">Khóa PIN</span>'}
+            </td>
+            <td class="p-4">
+              ${
+                b.status === 'CANCEL_REQUESTED' ? `
+                  <div class="mb-1">
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-900 border border-amber-400 animate-pulse">
+                      <i class="fa-solid fa-bell text-[9px]"></i> KHÁCH YÊU CẦU HỦY ĐƠN
+                    </span>
+                  </div>
+                ` : b.status === 'CANCELLED' ? `
+                  <div class="mb-1">
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black ${isRefunded ? 'bg-purple-100 text-purple-800 border-purple-300' : 'bg-rose-100 text-rose-800 border-rose-300'} border">
+                      <i class="fa-solid ${isRefunded ? 'fa-circle-check' : 'fa-ban'} text-[9px]"></i> ${isRefunded ? 'ĐÃ DUYỆT HỦY ĐƠN' : 'KHÁCH ĐÃ HỦY ĐƠN'}
+                    </span>
+                  </div>
+                ` : (b.status === 'PENDING_ID' || b.status === 'PENDING_APPROVAL') ? `
+                  <div class="mb-1">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-800 border border-amber-300">
+                      <i class="fa-solid fa-hourglass-half text-[9px]"></i> Chờ Duyệt CCCD
+                    </span>
+                  </div>
+                ` : ''
+              }
+              ${
+                isRefunded ? `
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-black bg-purple-100 text-purple-800 border border-purple-300">
+                    <i class="fa-solid fa-money-bill-transfer text-[10px]"></i> Đã Hoàn Lại Tiền
+                  </span>
+                ` : isPending ? `
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-black bg-amber-100 text-amber-800 border border-amber-300">
+                    <span class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>
+                    Đang Chờ Thanh Toán
+                  </span>
+                ` : isPaid ? `
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-black bg-emerald-100 text-emerald-800 border border-emerald-300">
+                    <i class="fa-solid fa-check text-[10px]"></i> Đã Thanh Toán
+                  </span>
+                ` : `
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-black bg-rose-100 text-rose-800 border border-rose-300">
+                    <i class="fa-solid fa-xmark text-[10px]"></i> Chưa Thanh Toán
+                  </span>
+                `
+              }
+            </td>
+            <td class="p-4 text-center">
+              <div class="inline-flex items-center gap-1.5 flex-wrap justify-center">
+                ${
+                  needsCancelApproval ? `
+                    <button onclick="approveCancelAndRefund('${b.id}', '${b.booking_code}', '${b.payment_status}')"
+                      class="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs rounded-xl shadow-sm transition-all flex items-center gap-1.5" title="Duyệt hủy đơn, mở lại phòng trống và xác nhận đã hoàn tiền">
+                      <i class="fa-solid fa-money-bill-transfer"></i>
+                      <span>${isUnpaid ? 'Duyệt Hủy Đơn' : 'Duyệt Hủy & Đã Hoàn Tiền'}</span>
+                    </button>
+                  ` : ''
+                }
+                ${
+                  !needsCancelApproval && !isRefunded && (b.status === 'PENDING_ID' || b.status === 'PENDING_APPROVAL') ? `
+                    <button onclick="approveCccd('${b.id}')"
+                      class="px-2.5 py-1.5 bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs rounded-xl shadow-sm transition-all flex items-center gap-1" title="Duyệt CCCD để khách mở QR thanh toán">
+                      <i class="fa-solid fa-id-card"></i>
+                      <span>Duyệt CCCD</span>
+                    </button>
+                  ` : ''
+                }
+                ${
+                  (b.cccd_photo || b.cccd_back_photo) ? `
+                    <button onclick="viewCccdPhotos('${b.cccd_photo || ''}', '${b.cccd_back_photo || ''}', '${b.customer_name}')"
+                      class="px-2 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition-all" title="Xem 2 mặt CCCD">
+                      <i class="fa-regular fa-image"></i>
+                    </button>
+                  ` : ''
+                }
+                ${
+                  !isPaid && !isRefunded && !needsCancelApproval ? `
+                    <button onclick="changePaymentStatus('${b.id}', 'PAID')"
+                      class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-sm transition-all flex items-center gap-1.5" title="Xác nhận nhận được tiền banking">
+                      <i class="fa-solid fa-check"></i>
+                      <span>Đã Nhận Tiền</span>
+                    </button>
+                  ` : ''
+                }
+                ${
+                  !isUnpaid && !isRefunded && !needsCancelApproval ? `
+                    <button onclick="changePaymentStatus('${b.id}', 'UNPAID')"
+                      class="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs rounded-xl transition-all flex items-center gap-1" title="Chưa nhận được tiền">
+                      <i class="fa-solid fa-xmark"></i>
+                      <span>Chưa Nhận</span>
+                    </button>
+                  ` : ''
+                }
+                ${
+                  !isPending && !isRefunded && !needsCancelApproval ? `
+                    <button onclick="changePaymentStatus('${b.id}', 'PENDING')"
+                      class="px-2.5 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 font-bold text-xs rounded-xl transition-all flex items-center gap-1" title="Đưa về chờ đối soát">
+                      <i class="fa-solid fa-clock-rotate-left"></i>
+                      <span>Chờ Duyệt</span>
+                    </button>
+                  ` : ''
+                }
+                ${
+                  isRefunded ? `
+                    <span class="text-[11px] font-bold text-purple-700 bg-purple-50 px-2.5 py-1 rounded-lg border border-purple-200">
+                      <i class="fa-solid fa-check-double mr-1"></i>Hoàn tất hoàn tiền
+                    </span>
+                  ` : ''
+                }
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function changePaymentStatus(bookingId, newPaymentStatus) {
+      try {
+        const res = await fetch(`${API_BASE}/bookings/${bookingId}/payment`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ paymentStatus: newPaymentStatus })
+        });
+        const data = await res.json();
+        if (data.success) {
+          const statusLabels = {
+            PAID: 'ĐÃ THANH TOÁN (PAID) - Đã sinh mã PIN mở cửa tự động!',
+            UNPAID: 'CHƯA THANH TOÁN (UNPAID)',
+            PENDING: 'ĐANG CHỜ THANH TOÁN (PENDING)'
+          };
+          showToast(`Đã chuyển đơn sang: ${statusLabels[newPaymentStatus]}`, 'success');
+
+          // Cập nhật biến global
+          const target = globalBookings.find(b => b.id === bookingId);
+          if (target) {
+            target.payment_status = newPaymentStatus;
+            if (data.data && data.data.doorPinCode) {
+              target.door_pin_code = data.data.doorPinCode;
+            }
+          }
+          filterBanking();
+          renderBookings();
+          renderMetrics();
+        } else {
+          showToast(data.message || 'Lỗi cập nhật thanh toán!', 'error');
+        }
+      } catch (err) {
+        showToast('Không thể kết nối máy chủ để đổi trạng thái!', 'error');
+      }
+    }
+
+    async function approveCancelAndRefund(bookingId, bookingCode, paymentStatus) {
+      const msg = paymentStatus === 'UNPAID'
+        ? `Xác nhận DUYỆT HỦY đơn ${bookingCode || ''} (khách chưa thanh toán) và mở lại phòng trống?`
+        : `Xác nhận DUYỆT HỦY đơn ${bookingCode || ''}, mở lại phòng trống và xác nhận ĐÃ HOÀN LẠI TIỀN cho khách hàng?`;
+      if (!confirm(msg)) return;
+      try {
+        const res = await fetch(`${API_BASE}/bookings/${encodeURIComponent(bookingId)}/approve-cancel`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ bookingCode })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast(data.message || `Đã duyệt hủy đơn ${bookingCode} và xác nhận hoàn tiền!`, 'success');
+          await refreshAllData();
+        } else {
+          showToast(data.message || 'Lỗi khi duyệt hủy đơn!', 'error');
+        }
+      } catch (err) {
+        showToast('Không thể kết nối máy chủ để duyệt hủy & hoàn tiền!', 'error');
+      }
+    }
+
+    async function approveCccd(bookingId) {
+      if (!confirm('Bạn có chắc chắn muốn duyệt CCCD cho khách hàng này không? Khách hàng sẽ được mở mã QR để chuyển khoản thanh toán.')) return;
+      try {
+        const res = await fetch(`${API_BASE}/bookings/${bookingId}/approve-cccd`, {
+          method: 'PUT'
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast(data.message, 'success');
+          const target = globalBookings.find(b => b.id === bookingId);
+          if (target) {
+            target.status = 'AWAITING_PAYMENT';
+          }
+          filterBanking();
+          renderBookings();
+        } else {
+          showToast(data.message || 'Lỗi khi duyệt CCCD', 'error');
+        }
+      } catch (e) {
+        showToast('Lỗi kết nối khi duyệt CCCD', 'error');
+      }
+    }
+
+    function viewCccdPhotos(front, back, name) {
+      document.getElementById('photoModalTitle').textContent = `CCCD Lưu Trú: ${name || 'Khách hàng'}`;
+      const img = document.getElementById('photoModalImg');
+      img.src = front || back || 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=600';
+      openModal('modalPhoto');
+    }
+
+    // ==================== QUẢN LÝ KÊNH CHUYỂN KHOẢN & CSKH (CRUD) ====================
+    function renderPaymentChannels() {
+      const container = document.getElementById('paymentChannelsContainer');
+      if (!container) return;
+
+      if (!globalPaymentChannels || globalPaymentChannels.length === 0) {
+        container.innerHTML = `<div class="col-span-2 p-6 text-center text-slate-400 bg-white rounded-2xl border">Chưa có kênh thanh toán/hỗ trợ nào. Hãy nhấn "+ Thêm Kênh / Tài Khoản Mới".</div>`;
+        return;
+      }
+
+      container.innerHTML = globalPaymentChannels.map(c => {
+        const isBank = c.type === 'BANK';
+        const isPink = c.color_theme === 'pink';
+        const isBlue = c.color_theme === 'blue';
+        const isPurple = c.color_theme === 'purple';
+
+        const bgGrad = isPink
+          ? 'from-pink-950 via-slate-900 to-slate-950 border-pink-800/40'
+          : isBlue
+          ? 'from-sky-950 via-slate-900 to-slate-950 border-sky-800/40'
+          : isPurple
+          ? 'from-purple-950 via-slate-900 to-slate-950 border-purple-800/40'
+          : 'from-emerald-950 via-slate-900 to-slate-950 border-emerald-800/40';
+
+        const badgeColor = isPink
+          ? 'bg-pink-500/20 text-pink-300 border-pink-500/30'
+          : isBlue
+          ? 'bg-sky-500/20 text-sky-300 border-sky-500/30'
+          : isPurple
+          ? 'bg-purple-500/20 text-purple-300 border-purple-500/30'
+          : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30';
+
+        const numberColor = isPink ? 'text-pink-400' : isBlue ? 'text-sky-400' : isPurple ? 'text-purple-400' : 'text-emerald-400';
+        const iconClass = isBank ? 'fa-building-columns' : 'fa-headset';
+
+        return `
+          <div class="bg-gradient-to-br ${bgGrad} text-white p-6 rounded-3xl border shadow-xl relative overflow-hidden flex flex-col sm:flex-row items-center gap-6">
+            <!-- Nút Sửa & Xóa ở góc thẻ -->
+            <div class="absolute top-4 right-4 flex items-center gap-1.5 z-10">
+              <button onclick="editChannel('${c.id}')" class="w-8 h-8 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center text-xs transition-colors shadow" title="Chỉnh sửa kênh này">
+                <i class="fa-solid fa-pen-to-square"></i>
+              </button>
+              <button onclick="deleteChannel('${c.id}', '${c.title}')" class="w-8 h-8 rounded-lg bg-rose-950/90 hover:bg-rose-900 text-rose-300 hover:text-white flex items-center justify-center text-xs transition-colors shadow" title="Xóa kênh này">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+
+            <div class="bg-white p-2.5 rounded-2xl shadow-lg shrink-0 text-center">
+              <img src="${c.qr_image || '/admin_vietcombank_qr.jpg'}" alt="QR" class="w-32 h-32 object-contain rounded-xl mx-auto">
+              <p class="text-[10px] text-center font-bold mt-1 uppercase tracking-wider ${isPink ? 'text-pink-700' : 'text-emerald-700'}">${c.qr_label || (isBank ? 'Vietcombank VietQR' : 'Zalo Admin 24/24')}</p>
+            </div>
+            <div class="flex-1 space-y-2 text-center sm:text-left pr-8">
+              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full ${badgeColor} text-[10px] font-black uppercase tracking-wider border">
+                <i class="fa-solid ${iconClass}"></i> ${c.badge || (isBank ? 'Tài Khoản Nhận Chuyển Khoản' : 'Kênh Hỗ Trợ Khách Hàng 24/24')}
+              </div>
+              <h4 class="text-base font-black text-white">${c.title}</h4>
+              ${c.account_name ? `
+                <div>
+                  <p class="text-[11px] text-slate-400 font-semibold">Chủ tài khoản thụ hưởng:</p>
+                  <p class="text-sm font-black text-amber-400 tracking-wide uppercase">${c.account_name}</p>
+                </div>
+              ` : ''}
+              <div>
+                <p class="text-[11px] text-slate-400 font-semibold">${isBank ? 'Số tài khoản nhận tiền:' : 'Hotline / Zalo tiếp nhận:'}</p>
+                <div class="flex items-center justify-center sm:justify-start gap-2">
+                  <span class="text-xl font-black ${numberColor} font-mono tracking-wider">${c.account_number}</span>
+                  <button onclick="navigator.clipboard.writeText('${c.account_number}'); showToast('Đã chép: ${c.account_number}!', 'success')"
+                    class="px-2 py-0.5 bg-slate-800 hover:bg-slate-700 text-[10px] font-bold rounded-lg border border-slate-700 text-slate-300">
+                    <i class="fa-regular fa-copy"></i> Chép
+                  </button>
+                </div>
+              </div>
+              ${c.email ? `
+                <div>
+                  <p class="text-[11px] text-slate-400 font-semibold">Email tiếp nhận sao kê:</p>
+                  <p class="text-xs font-bold text-slate-200">${c.email}</p>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openChannelModal(isEdit = false) {
+      document.getElementById('formChannel').reset();
+      document.getElementById('channel_id').value = '';
+      document.getElementById('modalChannelTitle').textContent = isEdit ? 'Chỉnh Sửa Kênh / Tài Khoản' : 'Thêm Kênh / Tài Khoản Mới';
+      openModal('modalChannel');
+    }
+
+    function editChannel(id) {
+      const c = globalPaymentChannels.find(item => item.id === id);
+      if (!c) return;
+
+      document.getElementById('channel_id').value = c.id;
+      document.getElementById('channel_type').value = c.type || 'BANK';
+      document.getElementById('channel_title').value = c.title || '';
+      document.getElementById('channel_badge').value = c.badge || '';
+      document.getElementById('channel_account_name').value = c.account_name || '';
+      document.getElementById('channel_account_number').value = c.account_number || '';
+      document.getElementById('channel_email').value = c.email || '';
+      document.getElementById('channel_qr_image').value = c.qr_image || '';
+      document.getElementById('channel_qr_label').value = c.qr_label || '';
+      document.getElementById('channel_color_theme').value = c.color_theme || 'emerald';
+
+      document.getElementById('modalChannelTitle').textContent = `Chỉnh Sửa: ${c.title}`;
+      openModal('modalChannel');
+    }
+
+    async function deleteChannel(id, title) {
+      if (!confirm(`Bạn có chắc chắn muốn xóa kênh "${title}" không?`)) return;
+
+      try {
+        const res = await fetch(`${API_BASE}/payment-channels/${id}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (data.success) {
+          showToast(`Đã xóa kênh "${title}" thành công!`, 'success');
+          globalPaymentChannels = globalPaymentChannels.filter(c => c.id !== id);
+          renderPaymentChannels();
+        } else {
+          showToast(data.message || 'Lỗi khi xóa kênh', 'error');
+        }
+      } catch (err) {
+        showToast('Lỗi kết nối khi xóa kênh!', 'error');
+      }
+    }
+
+    document.getElementById('formChannel')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('channel_id').value;
+      const payload = {
+        type: document.getElementById('channel_type').value,
+        title: document.getElementById('channel_title').value,
+        badge: document.getElementById('channel_badge').value,
+        account_name: document.getElementById('channel_account_name').value,
+        account_number: document.getElementById('channel_account_number').value,
+        email: document.getElementById('channel_email').value,
+        qr_image: document.getElementById('channel_qr_image').value,
+        qr_label: document.getElementById('channel_qr_label').value,
+        color_theme: document.getElementById('channel_color_theme').value,
+      };
+
+      try {
+        const url = id ? `${API_BASE}/payment-channels/${id}` : `${API_BASE}/payment-channels`;
+        const method = id ? 'PUT' : 'POST';
+
+        const res = await fetch(url, {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        if (data.success) {
+          showToast(id ? 'Đã cập nhật kênh thành công!' : 'Đã thêm kênh mới thành công!', 'success');
+          closeModal('modalChannel');
+          // Refresh channels
+          const resChan = await fetch(`${API_BASE}/payment-channels`);
+          const dChan = await resChan.json();
+          globalPaymentChannels = dChan.data || [];
+          renderPaymentChannels();
+        } else {
+          showToast(data.message || 'Lỗi lưu thông tin kênh!', 'error');
+        }
+      } catch (err) {
+        showToast('Lỗi kết nối khi lưu kênh!', 'error');
+      }
+    });
+
+    // ==================== 4. SERVICES CRUD ====================
+    function renderServices() {
+      const tbody = document.getElementById('servicesTableBody');
+      const catMap = {
+        PHUONG_TIEN: { label: 'Phương Tiện', color: 'bg-blue-50 text-blue-700' },
+        AM_THUC: { label: 'Ẩm Thực / BBQ', color: 'bg-amber-50 text-amber-700' },
+        MINIBAR: { label: 'Minibar / Nước', color: 'bg-emerald-50 text-emerald-700' },
+        TIEN_ICH: { label: 'Tiện Ích / Giặt ủi', color: 'bg-purple-50 text-purple-700' },
+      };
+
+      if (globalServices.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-400">Chưa có dịch vụ nào.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = globalServices.map(s => {
+        const c = catMap[s.category] || { label: s.category, color: 'bg-slate-50 text-slate-700' };
+        return `
+          <tr class="hover:bg-slate-50 transition-colors">
+            <td class="p-4 font-bold text-slate-900">${s.name}</td>
+            <td class="p-4"><span class="px-2.5 py-1 rounded-md text-[10px] font-bold ${c.color}">${c.label}</span></td>
+            <td class="p-4 font-black text-pink-600">${formatVND(s.price)}</td>
+            <td class="p-4 font-semibold text-slate-600">/ ${s.unit}</td>
+            <td class="p-4 text-slate-500 max-w-xs truncate">${s.description || 'Không có'}</td>
+            <td class="p-4">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${s.is_active ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">
+                ${s.is_active ? 'ĐANG PHỤC VỤ' : 'TẠM DỪNG'}
+              </span>
+            </td>
+            <td class="p-4 text-right space-x-2">
+              <button onclick="editService('${s.id}')" class="text-pink-600 hover:text-pink-900 font-bold"><i class="fa-regular fa-pen-to-square"></i></button>
+              <button onclick="deleteService('${s.id}', '${s.name}')" class="text-rose-500 hover:text-rose-700 font-bold"><i class="fa-regular fa-trash-can"></i></button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openServiceModal(isEdit = false) {
+      document.getElementById('formService').reset();
+      document.getElementById('service_id').value = '';
+      document.getElementById('modalServiceTitle').textContent = isEdit ? 'Sửa Dịch Vụ' : 'Thêm Dịch Vụ Mới';
+      openModal('modalService');
+    }
+
+    function editService(id) {
+      const s = globalServices.find(x => x.id === id);
+      if (!s) return;
+      document.getElementById('service_id').value = s.id;
+      document.getElementById('service_name').value = s.name;
+      document.getElementById('service_category').value = s.category;
+      document.getElementById('service_unit').value = s.unit;
+      document.getElementById('service_price').value = s.price;
+      document.getElementById('service_is_active').value = s.is_active ? '1' : '0';
+      document.getElementById('service_description').value = s.description || '';
+      document.getElementById('modalServiceTitle').textContent = `Sửa Dịch Vụ: ${s.name}`;
+      openModal('modalService');
+    }
+
+    async function saveService(e) {
+      e.preventDefault();
+      const id = document.getElementById('service_id').value;
+      const payload = {
+        name: document.getElementById('service_name').value,
+        category: document.getElementById('service_category').value,
+        unit: document.getElementById('service_unit').value,
+        price: Number(document.getElementById('service_price').value),
+        isActive: document.getElementById('service_is_active').value === '1',
+        description: document.getElementById('service_description').value
+      };
+
+      try {
+        const url = id ? `${API_BASE}/services/${id}` : `${API_BASE}/services`;
+        const method = id ? 'PUT' : 'POST';
+        const res = await fetch(url, {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const d = await res.json();
+        if (d.success) {
+          showToast(id ? 'Cập nhật dịch vụ thành công!' : 'Thêm dịch vụ mới thành công!');
+          closeModal('modalService');
+          refreshAllData();
+        }
+      } catch (err) {
+        showToast('Lỗi lưu dịch vụ!', 'error');
+      }
+    }
+
+    async function deleteService(id, name) {
+      if (!confirm(`Bạn có chắc muốn xóa dịch vụ "${name}"?`)) return;
+      await fetch(`${API_BASE}/services/${id}`, { method: 'DELETE' });
+      showToast(`Đã xóa dịch vụ: ${name}`);
+      refreshAllData();
+    }
+
+    // ==================== 5. STAFF & HOUSEKEEPING TASKS CRUD ====================
+    function renderStaffAndTasks() {
+      // 1. Render Tasks table
+      const tbodyTasks = document.getElementById('tasksTableBody');
+      const priorityMap = {
+        KHAN_CAP: 'bg-rose-100 text-rose-800 border-rose-200',
+        CAO: 'bg-amber-100 text-amber-800 border-amber-200',
+        TRUNG_BINH: 'bg-blue-100 text-blue-800 border-blue-200',
+        THAP: 'bg-slate-100 text-slate-800 border-slate-200'
+      };
+
+      if (globalTasks.length === 0) {
+        tbodyTasks.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-400">Hiện không có công việc buồng phòng nào.</td></tr>`;
+      } else {
+        tbodyTasks.innerHTML = globalTasks.map(t => `
+          <tr class="hover:bg-slate-50 transition-colors">
+            <td class="p-3.5 font-bold text-slate-900">P.${t.room_number}</td>
+            <td class="p-3.5 font-bold text-slate-700">${t.task_type}</td>
+            <td class="p-3.5 text-slate-600 font-semibold">${t.staff_name}</td>
+            <td class="p-3.5">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${priorityMap[t.priority] || priorityMap.TRUNG_BINH}">
+                ${t.priority}
+              </span>
+            </td>
+            <td class="p-3.5">
+              <button onclick="toggleTaskStatus('${t.id}', '${t.status}')" class="px-2.5 py-1 rounded-lg text-[10px] font-bold ${
+                t.status === 'HOAN_THANH' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' :
+                t.status === 'DANG_LAM' ? 'bg-amber-50 text-amber-700 border border-amber-200 animate-pulse' : 'bg-slate-100 text-slate-600'
+              }">
+                ${t.status === 'HOAN_THANH' ? '✓ ĐÃ XONG' : t.status === 'DANG_LAM' ? '⏳ ĐANG DỌN' : 'CHỜ DỌN'}
+              </button>
+            </td>
+            <td class="p-3.5 text-slate-500 max-w-xs truncate">${t.notes || 'Không có'}</td>
+            <td class="p-3.5 text-right space-x-2">
+              <button onclick="editTask('${t.id}')" class="text-pink-600 hover:text-pink-900 font-bold"><i class="fa-regular fa-pen-to-square"></i></button>
+              <button onclick="deleteTask('${t.id}')" class="text-rose-500 hover:text-rose-700 font-bold"><i class="fa-regular fa-trash-can"></i></button>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      // 2. Render Staff list
+      const staffContainer = document.getElementById('staffListContainer');
+      const staffUsers = globalUsers.filter(u => u.role === 'STAFF' || u.role === 'ADMIN');
+      staffContainer.innerHTML = staffUsers.map(u => `
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <img src="${u.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100'}" class="w-10 h-10 rounded-full object-cover">
+            <div>
+              <p class="text-xs font-bold text-slate-900">${u.name}</p>
+              <p class="text-[11px] text-slate-500">${u.email} • ${u.phone || 'N/A'}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${u.role === 'ADMIN' ? 'bg-purple-100 text-purple-800' : 'bg-blue-100 text-blue-800'}">
+              ${u.role}
+            </span>
+            <button onclick="editStaff('${u.id}')" class="text-pink-600 p-1" title="Sửa"><i class="fa-regular fa-pen-to-square"></i></button>
+            ${u.id !== 'admin-1' ? `<button onclick="deleteStaff('${u.id}', '${u.name}')" class="text-rose-500 p-1" title="Xóa"><i class="fa-regular fa-trash-can"></i></button>` : ''}
+          </div>
+        </div>
+      `).join('');
+
+      // 3. Render Attendance list
+      const attContainer = document.getElementById('attendanceListContainer');
+      if (globalAttendance.length === 0) {
+        attContainer.innerHTML = `<p class="text-xs text-slate-400 p-4 text-center">Chưa có lượt chấm công nào hôm nay.</p>`;
+      } else {
+        attContainer.innerHTML = globalAttendance.map(a => `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-bold text-slate-900">${a.staff_name}</p>
+              <p class="text-[11px] text-slate-500">${a.check_in_time} • Ca: ${a.shift || 'Sáng'}</p>
+            </div>
+            <div class="text-right">
+              <span class="text-xs font-bold text-emerald-600 block"><i class="fa-solid fa-location-dot"></i> ${a.distance_meters}m</span>
+              <span class="text-[10px] font-bold text-slate-400">&le; 100m HỢP LỆ</span>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function openStaffModal(isEdit = false) {
+      document.getElementById('formStaff').reset();
+      document.getElementById('staff_id').value = '';
+      document.getElementById('modalStaffTitle').textContent = isEdit ? 'Sửa Nhân Viên' : 'Thêm Nhân Viên Mới';
+      openModal('modalStaff');
+    }
+
+    function editStaff(id) {
+      const u = globalUsers.find(x => x.id === id);
+      if (!u) return;
+      document.getElementById('staff_id').value = u.id;
+      document.getElementById('staff_name').value = u.name;
+      document.getElementById('staff_email').value = u.email;
+      document.getElementById('staff_phone').value = u.phone || '';
+      document.getElementById('staff_role').value = u.role;
+      document.getElementById('modalStaffTitle').textContent = `Sửa Nhân Viên: ${u.name}`;
+      openModal('modalStaff');
+    }
+
+    async function saveStaff(e) {
+      e.preventDefault();
+      const id = document.getElementById('staff_id').value;
+      const payload = {
+        name: document.getElementById('staff_name').value,
+        email: document.getElementById('staff_email').value,
+        password: document.getElementById('staff_password').value || '123456',
+        phone: document.getElementById('staff_phone').value,
+        role: document.getElementById('staff_role').value
+      };
+
+      try {
+        const url = id ? `${API_BASE}/users/${id}` : `${API_BASE}/users`;
+        const method = id ? 'PUT' : 'POST';
+        const res = await fetch(url, {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const d = await res.json();
+        if (d.success) {
+          showToast(id ? 'Cập nhật nhân viên thành công!' : 'Thêm nhân viên mới thành công!');
+          closeModal('modalStaff');
+          refreshAllData();
+        }
+      } catch (err) {
+        showToast('Lỗi lưu nhân sự!', 'error');
+      }
+    }
+
+    async function deleteStaff(id, name) {
+      if (!confirm(`Bạn có chắc muốn xóa nhân viên ${name}?`)) return;
+      await fetch(`${API_BASE}/users/${id}`, { method: 'DELETE' });
+      showToast(`Đã xóa nhân viên: ${name}`);
+      refreshAllData();
+    }
+
+    // Tasks Management
+    function openTaskModal(isEdit = false) {
+      document.getElementById('formTask').reset();
+      document.getElementById('task_id').value = '';
+      document.getElementById('modalTaskTitle').textContent = isEdit ? 'Sửa Phân Công' : 'Giao Việc Buồng Phòng Mới';
+      openModal('modalTask');
+    }
+
+    function editTask(id) {
+      const t = globalTasks.find(x => x.id === id);
+      if (!t) return;
+      document.getElementById('task_id').value = t.id;
+      document.getElementById('task_room_id').value = t.room_id;
+      document.getElementById('task_staff_id').value = t.staff_id;
+      document.getElementById('task_type').value = t.task_type;
+      document.getElementById('task_priority').value = t.priority;
+      document.getElementById('task_status').value = t.status;
+      document.getElementById('task_notes').value = t.notes || '';
+      document.getElementById('modalTaskTitle').textContent = `Sửa Phân Công P.${t.room_number}`;
+      openModal('modalTask');
+    }
+
+    async function saveTask(e) {
+      e.preventDefault();
+      const id = document.getElementById('task_id').value;
+      const roomId = document.getElementById('task_room_id').value;
+      const staffId = document.getElementById('task_staff_id').value;
+      const r = globalRooms.find(x => x.id === roomId);
+      const u = globalUsers.find(x => x.id === staffId);
+
+      const payload = {
+        roomId,
+        roomNumber: r ? r.room_number : '101',
+        staffId,
+        staffName: u ? u.name : 'Nhân viên',
+        taskType: document.getElementById('task_type').value,
+        priority: document.getElementById('task_priority').value,
+        status: document.getElementById('task_status').value,
+        notes: document.getElementById('task_notes').value
+      };
+
+      try {
+        const url = id ? `${API_BASE}/tasks/${id}` : `${API_BASE}/tasks`;
+        const method = id ? 'PUT' : 'POST';
+        const res = await fetch(url, {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const d = await res.json();
+        if (d.success) {
+          showToast(id ? 'Cập nhật phân công thành công!' : 'Đã giao việc cho nhân viên!');
+          closeModal('modalTask');
+          refreshAllData();
+        }
+      } catch (err) {
+        showToast('Lỗi giao việc!', 'error');
+      }
+    }
+
+    async function toggleTaskStatus(id, current) {
+      const next = current === 'CHO_XU_LY' ? 'DANG_LAM' : current === 'DANG_LAM' ? 'HOAN_THANH' : 'CHO_XU_LY';
+      await fetch(`${API_BASE}/tasks/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: next })
+      });
+      showToast(`Đã chuyển trạng thái việc sang: ${next}`);
+      refreshAllData();
+    }
+
+    async function deleteTask(id) {
+      if (!confirm('Bạn có chắc muốn xóa việc này?')) return;
+      await fetch(`${API_BASE}/tasks/${id}`, { method: 'DELETE' });
+      showToast('Đã xóa công việc!');
+      refreshAllData();
+    }
+
+    // ==================== 6. MANIFEST CCCD ====================
+    function renderManifest() {
+      const tbody = document.getElementById('manifestTableBody');
+      const declared = globalBookings.filter(b => b.customer_cccd || b.status === 'CHECKED_IN');
+
+      if (declared.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-400">Chưa có khách nào nộp ảnh CCCD.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = declared.map(b => `
+        <tr class="hover:bg-slate-50 transition-colors">
+          <td class="p-4 font-bold text-slate-900">${b.customer_name}</td>
+          <td class="p-4 font-mono font-bold text-pink-600 text-xs">${b.customer_cccd || 'Đang cập nhật'}</td>
+          <td class="p-4 text-slate-600">${b.customer_phone || 'N/A'}</td>
+          <td class="p-4 font-bold text-slate-800">P.${b.room_number}</td>
+          <td class="p-4 text-slate-600 font-mono text-[11px]">${b.check_in_date} ➔ ${b.check_out_date}</td>
+          <td class="p-4">
+            ${b.cccd_photo ? `
+              <button onclick="viewPhoto('${b.cccd_photo}', '${b.customer_name}')" class="text-xs font-bold text-pink-600 hover:underline flex items-center gap-1">
+                <i class="fa-regular fa-image"></i> Xem ảnh gốc
+              </button>
+            ` : `<span class="text-slate-400 text-xs">Chưa nộp ảnh</span>`}
+          </td>
+          <td class="p-4 text-right">
+            <button onclick="editBooking('${b.id}')" class="text-pink-600 hover:text-pink-900 font-bold text-xs">
+              <i class="fa-regular fa-pen-to-square"></i> Sửa CCCD
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function viewPhoto(url, name) {
+      document.getElementById('photoModalTitle').textContent = `Ảnh CCCD Khách Lưu Trú: ${name}`;
+      document.getElementById('photoModalImg').src = url;
+      openModal('modalPhoto');
+    }
+
+    function copyManifestData() {
+      const declared = globalBookings.filter(b => b.customer_cccd || b.status === 'CHECKED_IN');
+      const text = declared.map(b => `Họ tên: ${b.customer_name} | CCCD: ${b.customer_cccd || 'N/A'} | SĐT: ${b.customer_phone || 'N/A'} | Phòng: ${b.room_number} | Lưu trú: ${b.check_in_date} đến ${b.check_out_date}`).join('\n');
+      navigator.clipboard.writeText(text);
+      showToast('Đã sao chép danh sách khách vào bộ nhớ tạm để nộp Cổng Dịch vụ công!');
+    }
+
+    function exportManifestCSV() {
+      const declared = globalBookings.filter(b => b.customer_cccd || b.status === 'CHECKED_IN');
+      let csv = 'Họ và tên,Số CCCD,Số điện thoại,Phòng,Ngày Check-in,Ngày Check-out\n';
+      declared.forEach(b => {
+        csv += `"${b.customer_name}","${b.customer_cccd || ''}","${b.customer_phone || ''}","${b.room_number}","${b.check_in_date}","${b.check_out_date}"\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Danh_Sach_Tam_Tru_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      showToast('Đã tải xuống file CSV danh sách tạm trú!');
+    }
+
+    // ==================== 7. VOUCHERS CRUD ====================
+    function renderVouchers() {
+      const container = document.getElementById('vouchersGrid');
+      if (globalVouchers.length === 0) {
+        container.innerHTML = `<div class="col-span-full p-8 text-center text-slate-400">Chưa có mã khuyến mãi nào.</div>`;
+        return;
+      }
+
+      container.innerHTML = globalVouchers.map(v => `
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-3">
+            <span class="px-3 py-1 bg-pink-50 border border-pink-200 text-pink-700 font-mono font-black text-sm rounded-lg tracking-wider">${v.code}</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${v.is_active ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">
+              ${v.is_active ? 'HOẠT ĐỘNG' : 'HẾT HẠN'}
+            </span>
+          </div>
+
+          <h4 class="font-extrabold text-sm text-slate-900 mb-1">${v.title}</h4>
+          <p class="text-xs text-slate-500 mb-3">
+            Giảm: <strong class="text-pink-600 font-bold">${v.discount_type === 'PERCENT' ? `${v.discount_value}%` : formatVND(v.discount_value)}</strong>
+            • Đơn từ: ${formatVND(v.min_booking_amount)}
+          </p>
+
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+            <span class="text-[11px] text-slate-400">Hạn: ${v.expires_at || 'Vô thời hạn'}</span>
+            <div class="space-x-2">
+              <button onclick="editVoucher('${v.id}')" class="text-pink-600 font-bold hover:underline">Sửa</button>
+              <button onclick="deleteVoucher('${v.id}', '${v.code}')" class="text-rose-500 font-bold hover:underline">Xóa</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openVoucherModal(isEdit = false) {
+      document.getElementById('formVoucher').reset();
+      document.getElementById('voucher_id').value = '';
+      document.getElementById('modalVoucherTitle').textContent = isEdit ? 'Sửa Mã Khuyến Mãi' : 'Tạo Mã Khuyến Mãi Mới';
+      openModal('modalVoucher');
+    }
+
+    function editVoucher(id) {
+      const v = globalVouchers.find(x => x.id === id);
+      if (!v) return;
+      document.getElementById('voucher_id').value = v.id;
+      document.getElementById('voucher_code').value = v.code;
+      document.getElementById('voucher_title').value = v.title;
+      document.getElementById('voucher_type').value = v.discount_type;
+      document.getElementById('voucher_value').value = v.discount_value;
+      document.getElementById('voucher_min_amount').value = v.min_booking_amount;
+      document.getElementById('voucher_expires_at').value = v.expires_at;
+      document.getElementById('voucher_is_active').value = v.is_active ? '1' : '0';
+      document.getElementById('modalVoucherTitle').textContent = `Sửa Voucher: ${v.code}`;
+      openModal('modalVoucher');
+    }
+
+    async function saveVoucher(e) {
+      e.preventDefault();
+      const id = document.getElementById('voucher_id').value;
+      const payload = {
+        code: document.getElementById('voucher_code').value,
+        title: document.getElementById('voucher_title').value,
+        discountType: document.getElementById('voucher_type').value,
+        discountValue: Number(document.getElementById('voucher_value').value),
+        minBookingAmount: Number(document.getElementById('voucher_min_amount').value),
+        expiresAt: document.getElementById('voucher_expires_at').value,
+        isActive: document.getElementById('voucher_is_active').value === '1'
+      };
+
+      try {
+        const url = id ? `${API_BASE}/vouchers/${id}` : `${API_BASE}/vouchers`;
+        const method = id ? 'PUT' : 'POST';
+        const res = await fetch(url, {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const d = await res.json();
+        if (d.success) {
+          showToast(id ? 'Cập nhật voucher thành công!' : 'Tạo voucher mới thành công!');
+          closeModal('modalVoucher');
+          refreshAllData();
+        }
+      } catch (err) {
+        showToast('Lỗi lưu voucher!', 'error');
+      }
+    }
+
+    async function deleteVoucher(id, code) {
+      if (!confirm(`Bạn có chắc muốn xóa voucher ${code}?`)) return;
+      await fetch(`${API_BASE}/vouchers/${id}`, { method: 'DELETE' });
+      showToast(`Đã xóa voucher ${code}!`);
+      refreshAllData();
+    }
+
+    // ==================== 8. HOTEL SETTINGS & CUSTOM QR ====================
+    function selectQrMode(mode) {
+      document.getElementById('setting_QR_MODE').value = mode;
+      const btnDynamic = document.getElementById('btnQrModeDynamic');
+      const btnCustom = document.getElementById('btnQrModeCustom');
+      const secDynamic = document.getElementById('section_dynamic_qr');
+      const secCustom = document.getElementById('section_custom_qr');
+
+      if (mode === 'VIETQR_DYNAMIC') {
+        btnDynamic.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-pink-600 text-white shadow-sm flex items-center gap-1.5';
+        btnCustom.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5';
+        secDynamic.classList.remove('hidden');
+        secCustom.classList.add('hidden');
+      } else {
+        btnCustom.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-pink-600 text-white shadow-sm flex items-center gap-1.5';
+        btnDynamic.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5';
+        secDynamic.classList.add('hidden');
+        secCustom.classList.remove('hidden');
+      }
+    }
+
+    function setQrImage(src) {
+      if (!src) return;
+      document.getElementById('qr_preview_img').src = src;
+      document.getElementById('qr_dropzone_placeholder').classList.add('hidden');
+      document.getElementById('qr_dropzone_preview').classList.remove('hidden');
+      document.getElementById('setting_CUSTOM_QR_IMAGE').value = src;
+      const urlInput = document.getElementById('custom_qr_url_input');
+      if (urlInput && src.startsWith('http')) urlInput.value = src;
+    }
+
+    function removeQrImage() {
+      document.getElementById('qr_preview_img').src = '';
+      document.getElementById('qr_dropzone_placeholder').classList.remove('hidden');
+      document.getElementById('qr_dropzone_preview').classList.add('hidden');
+      document.getElementById('setting_CUSTOM_QR_IMAGE').value = '';
+      document.getElementById('qr_file_input').value = '';
+      const urlInput = document.getElementById('custom_qr_url_input');
+      if (urlInput) urlInput.value = '';
+    }
+
+    function changeQrImage() {
+      document.getElementById('qr_file_input').click();
+    }
+
+    function handleQrUrlInput(url) {
+      if (url && (url.startsWith('http') || url.startsWith('data:image'))) {
+        setQrImage(url);
+      } else if (!url) {
+        removeQrImage();
+      }
+    }
+
+    function handleQrFileSelect(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      readAndSetQrImageFile(file);
+    }
+
+    function readAndSetQrImageFile(file) {
+      if (!file.type.startsWith('image/')) {
+        showToast('Vui lòng chọn tệp hình ảnh mã QR hợp lệ', 'error');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        setQrImage(event.target.result);
+        showToast('Đã nhận diện ảnh mã QR của bạn!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function setupQrDropzone() {
+      const dropzone = document.getElementById('qr_dropzone');
+      if (!dropzone) return;
+
+      ['dragenter', 'dragover'].forEach(eventName => {
+        dropzone.addEventListener(eventName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropzone.classList.add('border-pink-600', 'bg-pink-50/70');
+        }, false);
+      });
+
+      ['dragleave', 'drop'].forEach(eventName => {
+        dropzone.addEventListener(eventName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropzone.classList.remove('border-pink-600', 'bg-pink-50/70');
+        }, false);
+      });
+
+      dropzone.addEventListener('drop', (e) => {
+        const dt = e.dataTransfer;
+        const file = dt && dt.files && dt.files[0];
+        if (file) {
+          readAndSetQrImageFile(file);
+        }
+      }, false);
+    }
+
+    function populateSettingsForm() {
+      for (const [key, val] of Object.entries(globalSettings)) {
+        const el = document.getElementById(`setting_${key}`);
+        if (el) el.value = val;
+      }
+      if (globalSettings.HOTEL_NAME) {
+        document.getElementById('topAddress').textContent = `${globalSettings.HOTEL_NAME} - ${globalSettings.HOTEL_ADDRESS || ''}`;
+      }
+      if (globalSettings.QR_MODE) {
+        selectQrMode(globalSettings.QR_MODE);
+      }
+      if (globalSettings.CUSTOM_QR_IMAGE) {
+        setQrImage(globalSettings.CUSTOM_QR_IMAGE);
+      }
+    }
+
+    document.getElementById('settingsForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const keys = [
+        'HOTEL_NAME', 'HOTEL_ADDRESS', 'HOTEL_PHONE', 'HOTEL_ZALO', 'HOTEL_EMAIL',
+        'BANK_NAME', 'BANK_ACCOUNT_NO', 'BANK_ACCOUNT_NAME',
+        'CHECKIN_TIME', 'CHECKOUT_TIME',
+        'GPS_LATITUDE', 'GPS_LONGITUDE', 'GPS_RADIUS_METERS',
+        'QR_MODE', 'CUSTOM_QR_IMAGE'
+      ];
+      const payload = {};
+      keys.forEach(k => {
+        const el = document.getElementById(`setting_${k}`);
+        if (el) payload[k] = el.value;
+      });
+
+      try {
+        const res = await fetch(`${API_BASE}/settings`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const d = await res.json();
+        if (d.success) {
+          showToast('Đã lưu toàn bộ cấu hình hệ thống & Mã QR!');
+          refreshAllData();
+        }
+      } catch (err) {
+        showToast('Lỗi lưu cài đặt!', 'error');
+      }
+    });
+
+    // ==================== QUẢN LÝ BANNERS PHIM / NHẠC / GAME ====================
+    function renderBanners() {
+      const tbody = document.getElementById('bannersTableBody');
+      if (!tbody) return;
+      if (!globalBanners || globalBanners.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="px-6 py-8 text-center text-slate-400">Chưa có banner nào</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = globalBanners.map(b => {
+        const cat = (b.category || '').toUpperCase();
+        const isGame = cat.includes('GAME');
+        const isMusic = cat.includes('MUSIC') || cat.includes('NHẠC');
+        return `
+        <tr class="hover:bg-slate-50 transition border-b border-slate-100">
+          <td class="px-6 py-4">
+            <img src="${b.image_url}" alt="${b.title}" class="w-20 h-14 object-cover rounded-lg shadow-sm border border-slate-200" onerror="this.src='https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=400'">
+          </td>
+          <td class="px-6 py-4 font-semibold text-slate-800">${b.title}</td>
+          <td class="px-6 py-4">
+            <span class="px-2.5 py-1 text-xs font-semibold rounded-full ${
+              isGame ? 'bg-purple-100 text-purple-700' :
+              isMusic ? 'bg-amber-100 text-amber-700' :
+              'bg-pink-100 text-pink-700'
+            }">
+              ${isGame ? '🎮 Game & Giải Trí' : isMusic ? '🎵 Âm Nhạc / Loa' : '🎬 Phim Rạp'}
+            </span>
+          </td>
+          <td class="px-6 py-4 text-xs font-medium text-slate-600">${b.tag || 'HD Vietsub'}</td>
+          <td class="px-6 py-4 text-xs text-amber-500 font-bold">★ ${b.rating || '9.8'}</td>
+          <td class="px-6 py-4 text-xs text-slate-500 max-w-xs truncate" title="${(b.description || '').replace(/"/g, '&quot;')}">${b.description || ''}</td>
+          <td class="px-6 py-4 text-right space-x-2 whitespace-nowrap">
+            <button onclick="editBanner('${b.id}')" class="px-3 py-1.5 text-xs font-medium text-pink-600 bg-pink-50 hover:bg-pink-100 rounded-lg transition">Sửa</button>
+            <button onclick="deleteBanner('${b.id}')" class="px-3 py-1.5 text-xs font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition">Xóa</button>
+          </td>
+        </tr>
+      `}).join('');
+    }
+
+    function openBannerModal() {
+      document.getElementById('banner_id').value = '';
+      document.getElementById('banner_title').value = '';
+      document.getElementById('banner_category').value = 'MOVIE';
+      document.getElementById('banner_tag').value = 'Mới nhất';
+      document.getElementById('banner_rating').value = '9.8';
+      document.getElementById('banner_image_url').value = '';
+      document.getElementById('banner_description').value = '';
+      document.getElementById('modalBannerTitle').textContent = 'Thêm Banner Phim / Nhạc / Game';
+      document.getElementById('modalBanner').classList.remove('hidden');
+    }
+
+    function closeBannerModal() {
+      document.getElementById('modalBanner').classList.add('hidden');
+    }
+
+    function editBanner(id) {
+      const banner = globalBanners.find(b => b.id === id);
+      if (!banner) return;
+      document.getElementById('banner_id').value = banner.id;
+      document.getElementById('banner_title').value = banner.title || '';
+      document.getElementById('banner_category').value = banner.category || 'MOVIE';
+      document.getElementById('banner_tag').value = banner.tag || '';
+      document.getElementById('banner_rating').value = banner.rating || '9.8';
+      document.getElementById('banner_image_url').value = banner.image_url || '';
+      document.getElementById('banner_description').value = banner.description || '';
+      document.getElementById('modalBannerTitle').textContent = 'Chỉnh Sửa Banner Phim / Nhạc / Game';
+      document.getElementById('modalBanner').classList.remove('hidden');
+    }
+
+    async function deleteBanner(id) {
+      if (!confirm('Bạn có chắc chắn muốn xóa banner này?')) return;
+      try {
+        const res = await fetch(`${API_BASE}/banners/${id}`, { method: 'DELETE' });
+        const d = await res.json();
+        if (d.success) {
+          showToast('Đã xóa banner thành công!');
+          refreshAllData();
+        } else {
+          showToast(d.message || 'Lỗi khi xóa banner', 'error');
+        }
+      } catch (err) {
+        showToast('Lỗi kết nối máy chủ', 'error');
+      }
+    }
+
+    document.getElementById('formBanner').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('banner_id').value;
+      const payload = {
+        title: document.getElementById('banner_title').value,
+        category: document.getElementById('banner_category').value,
+        tag: document.getElementById('banner_tag').value,
+        rating: document.getElementById('banner_rating').value,
+        image_url: document.getElementById('banner_image_url').value,
+        description: document.getElementById('banner_description').value
+      };
+
+      try {
+        const url = id ? `${API_BASE}/banners/${id}` : `${API_BASE}/banners`;
+        const method = id ? 'PUT' : 'POST';
+        const res = await fetch(url, {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const d = await res.json();
+        if (d.success) {
+          showToast(id ? 'Cập nhật banner thành công!' : 'Thêm banner mới thành công!');
+          closeBannerModal();
+          refreshAllData();
+        } else {
+          showToast(d.message || 'Lỗi lưu banner', 'error');
+        }
+      } catch (err) {
+        showToast('Lỗi kết nối khi lưu banner', 'error');
+      }
+    });
+
+    // Cập nhật dropdown chọn phòng và nhân viên trong các modal
+    function updateRoomSelectDropdowns() {
+      const roomSelects = [document.getElementById('booking_room_id'), document.getElementById('task_room_id')];
+      roomSelects.forEach(select => {
+        if (!select) return;
+        select.innerHTML = globalRooms.map(r => `<option value="${r.id}">P.${r.room_number} - ${r.name}</option>`).join('');
+      });
+
+      const staffSelect = document.getElementById('task_staff_id');
+      if (staffSelect) {
+        const staffs = globalUsers.filter(u => u.role === 'STAFF' || u.role === 'ADMIN');
+        staffSelect.innerHTML = staffs.map(u => `<option value="${u.id}">${u.name} (${u.role})</option>`).join('');
+      }
+    }
+    // shortcut: 4s polling instead of WebSocket, upgrade to SSE/WS if concurrent admins > 20
+    setInterval(async () => {
+      if (!currentToken) return;
+      try {
+        const [resRooms, resBookings] = await Promise.all([
+          fetch(`${API_BASE}/rooms`),
+          fetch(`${API_BASE}/bookings`)
+        ]);
+        const [dRooms, dBookings] = await Promise.all([resRooms.json(), resBookings.json()]);
+        const nextRooms = dRooms.data || [];
+        const nextBookings = dBookings.data || [];
+        const prevMap = new Map(globalBookings.map(b => [b.id, b.status]));
+
+        if (JSON.stringify(nextBookings) !== JSON.stringify(globalBookings) || JSON.stringify(nextRooms) !== JSON.stringify(globalRooms)) {
+          nextBookings.forEach(b => {
+            const prevStatus = prevMap.get(b.id);
+            if (prevStatus && prevStatus !== 'CANCEL_REQUESTED' && b.status === 'CANCEL_REQUESTED') {
+              showToast(`⚠️ Khách ${b.customer_name} yêu cầu HỦY đơn ${b.booking_code} (P.${b.room_number}) — Vui lòng duyệt & hoàn tiền!`, 'error');
+            } else if (prevStatus && prevStatus !== 'CANCELLED' && b.status === 'CANCELLED') {
+              showToast(`🚫 Đơn ${b.booking_code} (P.${b.room_number}) đã chuyển sang ĐÃ HỦY!`, 'error');
+            } else if (!prevStatus) {
+              showToast(`🔔 Có đơn đặt phòng mới ${b.booking_code} (P.${b.room_number})!`);
+            }
+          });
+          globalRooms = nextRooms;
+          globalBookings = nextBookings;
+          renderMetrics();
+          renderRecentBookings();
+          filterRooms();
+          filterBookings();
+          filterBanking();
+          renderManifest();
+        }
+      } catch (e) {}
+    }, 4000);
+  </script>
+</body>
+</html>

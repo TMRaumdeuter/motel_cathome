@@ -1,0 +1,13 @@
+{
+  "name": "smartstay-admin-portal",
+  "version": "1.0.0",
+  "description": "Trang Web Quản Trị Chuyên Dụng Cho Chủ Homestay / Khách Sạn (Admin Portal)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
+
