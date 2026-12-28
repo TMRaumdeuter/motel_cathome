@@ -1,0 +1,31 @@
+# Dependencies & build outputs
+node_modules/
+**/node_modules/
+.expo/
+**/.expo/
+.expo-shared/
+dist/
+web-build/
+/build
+.gradle
+.externalNativeBuild
+.cxx
+/captures
+
+# Unrelated upstream Expo SDK archive (316 MB) & agent tool cache
+/expo-main/
+/.agents/
+
+# Environment, local configs & OS/Office temporary lock files
+.env
+.env.*
+local.properties
+/local.properties
+~$*
+.DS_Store
+Thumbs.db
+
+# IDE metadata
+*.iml
+/.idea/
+/.vscode/
